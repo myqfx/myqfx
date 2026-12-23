@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Payment Policy — MyQFX</title>
+<style>
+  img{-webkit-user-select:none; -moz-user-select:none; user-select:none; -webkit-user-drag:none; user-drag:none; -webkit-touch-callout:none; pointer-events:none;}
+  :root{
+    --accent:#3aa0ff; --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+    --bg-app:#060b18; --text-main:#f2f6ff; --text-dim:#8ea0c6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font); color:var(--text-main); min-height:100vh;
+    background:radial-gradient(ellipse at top,#122a5c 0%, transparent 55%), radial-gradient(ellipse at bottom right,#0d1a38 0%, transparent 60%), var(--bg-app);
+  }
+  .topbar{padding:16px 20px;}
+  .link-text{color:var(--accent); font-weight:600; text-decoration:none; font-size:14px; cursor:pointer;}
+  .logo{display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; letter-spacing:-.02em; padding:0 20px 10px;}
+  .logo-dot{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#1450c7,var(--accent));box-shadow:0 0 16px rgba(47,125,255,.5);}
+  .legal-page{padding:20px; max-width:720px; margin:0 auto;}
+  .legal-page h1{font-size:26px; font-weight:800; margin:10px 0 18px;}
+  .legal-page h3{font-size:16px; font-weight:800; margin:22px 0 8px;}
+  .legal-page p, .legal-page li{color:var(--text-dim); font-size:14px; line-height:1.7;}
+  .legal-page ul{padding-left:18px; margin:8px 0;}
+
+  /* ---------- Site navigation bar ---------- */
+  .site-nav{position:sticky; top:0; z-index:60; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px;
+    padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top));}
+  .site-nav::before{content:""; position:absolute; inset:0; z-index:-1; background:rgba(6,11,24,.72); border-bottom:1px solid rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);}
+  [data-theme="white"] .site-nav::before{background:rgba(255,255,255,.78); border-bottom-color:rgba(10,30,66,.12);}
+  .nav-burger{position:relative; z-index:90; justify-self:start; width:44px; height:44px; padding:0; border-radius:12px; cursor:pointer;
+    border:1px solid var(--glass-border, rgba(255,255,255,.14)); background:var(--glass-bg, rgba(255,255,255,.06));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;}
+  .nav-burger span{display:block; width:20px; height:2px; border-radius:2px; background:var(--text-main, #f2f6ff); transition:transform .25s ease, opacity .2s ease;}
+  .nav-burger.is-open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .nav-burger.is-open span:nth-child(2){opacity:0;}
+  .nav-burger.is-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+  .nav-brand{justify-self:center; display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; letter-spacing:-.02em;
+    color:var(--text-main, #f2f6ff); text-decoration:none; white-space:nowrap;}
+  .nav-brand img{width:28px; height:28px; border-radius:50%; object-fit:cover;}
+  .nav-right{justify-self:end; display:flex; align-items:center; min-height:44px;}
+  .nav-right .btn{padding:10px 16px; font-size:14px; white-space:nowrap;}
+  .nav-links{position:fixed; top:0; bottom:0; left:0; width:min(290px, 84vw); padding:78px 14px 24px; display:flex; flex-direction:column; gap:4px;
+    background:rgba(8,14,30,.97); border-right:1px solid rgba(255,255,255,.12); transform:translateX(-103%); transition:transform .3s ease; z-index:80; overflow-y:auto;}
+  [data-theme="white"] .nav-links{background:rgba(248,250,255,.98); border-right-color:rgba(10,30,66,.12);}
+  .nav-links.open{transform:translateX(0);}
+  .nav-links a{display:block; padding:13px 14px; border-radius:12px; color:var(--text-dim, #8ea0c6); font-size:15px; font-weight:600; text-decoration:none;}
+  .nav-links a:hover, .nav-links a.active{background:var(--glass-bg, rgba(255,255,255,.06)); color:var(--text-main, #f2f6ff);}
+  .nav-links a.active{color:var(--accent, #3aa0ff);}
+  .nav-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:70;}
+  .nav-overlay.show{display:block;}
+  @media (min-width:1200px){
+    .site-nav{grid-template-columns:auto 1fr auto; padding:12px 32px;}
+    .nav-burger, .nav-overlay, .nav-overlay.show{display:none;}
+    .nav-brand{grid-column:1; justify-self:start;}
+    .nav-links{grid-column:2; position:static; transform:none; width:auto; padding:0; flex-direction:row; justify-content:center; gap:2px; background:none; border:none; overflow:visible;}
+    .nav-links a{padding:9px 12px; font-size:14px;}
+    .nav-right{grid-column:3;}
+  }
+</style>
+</head>
+<body>
+  <header class="site-nav">
+    <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button>
+    <a class="nav-brand" href="index.html"><img src="images/myqfx-logo.png" alt="MyQFX"><span>MyQFX</span></a>
+    <div class="nav-right"></div>
+    <nav class="nav-links" id="nav-links" aria-label="Main menu">
+      <a href="index.html">Home</a>
+      <a href="legal-risk.html">Risk Disclosure</a>
+      <a href="legal-contacts.html">Contacts</a>
+      <a href="legal-terms.html">Terms &amp; Conditions</a>
+      <a href="legal-aml.html">AML &amp; KYC Policy</a>
+      <a href="legal-privacy.html">Privacy Policy</a>
+      <a href="legal-payment.html" class="active">Payment Policy</a>
+    </nav>
+    <div class="nav-overlay" id="nav-overlay" onclick="toggleNav(false)"></div>
+  </header>
+  <div class="topbar"><a class="link-text" href="index.html">‹ Back to MyQFX</a></div>
+  <div class="legal-page">
+    <h1>Payment Policy</h1>
+    <h3>Deposits</h3>
+    <p>Deposits are accepted in USDT only, via TRC20 or ERC20 network. The minimum deposit amount is $100. Approved deposits are credited with a 10% bonus added automatically to your account balance.</p>
+    <h3>Withdrawals</h3>
+    <p>Withdrawal requests are held from your available balance immediately upon submission and released back to your balance if the request is rejected. Approved withdrawals are sent in USDT to the wallet address you provide.</p>
+    <h3>Processing times</h3>
+    <p>Deposits and withdrawals are reviewed manually and may take some time to process. There is no commission charged on either deposits or withdrawals.</p>
+    <h3>Your responsibility</h3>
+    <p>You are responsible for providing an accurate wallet address and selecting the correct network (TRC20 or ERC20). MyQFX is not responsible for funds lost due to incorrect wallet details provided by the user.</p>
+  </div>
+<script>document.addEventListener("contextmenu",e=>{if(e.target.tagName==="IMG")e.preventDefault();});document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault();});</script>
+
+<script>
+function toggleNav(force) {
+  var links = document.getElementById('nav-links'), ov = document.getElementById('nav-overlay'), b = document.querySelector('.nav-burger');
+  if (!links) return;
+  var open = (typeof force === 'boolean') ? force : !links.classList.contains('open');
+  links.classList.toggle('open', open);
+  ov.classList.toggle('show', open);
+  b.classList.toggle('is-open', open);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleNav(false); });
+window.addEventListener('resize', function () { if (window.innerWidth >= 1200) toggleNav(false); });
+</script>
+</body>
+</html>

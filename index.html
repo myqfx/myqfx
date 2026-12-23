@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MyQFX</title>
+<style>
+  /* Image protection: block drag, right-click save, and long-press save on all images site-wide */
+  img{
+    -webkit-user-select:none; -moz-user-select:none; user-select:none;
+    -webkit-user-drag:none; user-drag:none;
+    -webkit-touch-callout:none;
+    pointer-events:none;
+  }
+  :root{
+    --blue-deep:#0a1e42;
+    --blue-mid:#1450c7;
+    --blue-bright:#2f7dff;
+    --accent:#3aa0ff;
+    --green:#1fce7a;
+    --red:#ff4f5e;
+    --glass-bg:rgba(255,255,255,0.06);
+    --glass-border:rgba(255,255,255,0.14);
+    --radius:20px;
+    --font: -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  }
+  [data-theme="white"]{
+    --glass-bg:rgba(255,255,255,0.55);
+    --glass-border:rgba(10,30,66,0.12);
+    --bg-app:#eef3fb;
+    --text-main:#0a1e42;
+    --text-dim:#5b6c8f;
+  }
+  [data-theme="black"]{
+    --glass-bg:rgba(255,255,255,0.06);
+    --glass-border:rgba(255,255,255,0.14);
+    --bg-app:#060b18;
+    --text-main:#f2f6ff;
+    --text-dim:#8ea0c6;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font);
+    background:var(--bg-app);
+    color:var(--text-main);
+    overflow-x:hidden;
+    transition:background .4s ease,color .4s ease;
+  }
+  [data-theme="black"] body{
+    background:
+      radial-gradient(ellipse at top,#122a5c 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right,#0d1a38 0%, transparent 60%),
+      var(--bg-app);
+  }
+  [data-theme="white"] body{
+    background:
+      radial-gradient(ellipse at top,#dbe8ff 0%, transparent 55%),
+      var(--bg-app);
+  }
+  .screen{display:none; min-height:100vh; padding-bottom:90px; animation:fadeIn .45s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .glass{
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(24px) saturate(160%);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);
+    border-radius:var(--radius);
+  }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 20px; position:sticky; top:0; z-index:40;
+  }
+  .logo{display:flex; align-items:center; gap:8px; font-weight:700; font-size:19px; letter-spacing:-.02em;}
+  .logo-dot{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--blue-mid),var(--accent));box-shadow:0 0 18px rgba(47,125,255,.55);}
+  .btn{
+    border:none; cursor:pointer; font-family:var(--font); font-weight:600;
+    border-radius:14px; padding:12px 20px; font-size:15px;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-mid),var(--blue-bright)); color:#fff; box-shadow:0 8px 24px rgba(20,80,199,.35);}
+  .btn-ghost{background:var(--glass-bg); color:var(--text-main); border:1px solid var(--glass-border);}
+  .btn-block{width:100%; display:block; text-align:center;}
+  .btn:disabled{opacity:.45; pointer-events:none;}
+
+  .hero{padding:60px 24px 40px;}
+  .hero h1{font-size:38px; line-height:1.12; font-weight:800; letter-spacing:-0.03em; margin:0 0 14px;}
+  .hero p{color:var(--text-dim); font-size:16px; line-height:1.5; margin:0 0 28px;}
+
+  .container{padding:0 20px;}
+  .card{padding:22px; margin-bottom:16px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:13px; color:var(--text-dim); margin-bottom:7px; font-weight:600;}
+  .field input, .field select{
+    width:100%; padding:14px 16px; border-radius:14px; font-size:15px;
+    border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main);
+    font-family:var(--font); outline:none;
+  }
+  .field input:focus, .field select:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(58,160,255,.18);}
+
+  .stepper{display:flex; gap:6px; padding:14px 20px 0;}
+  .stepper span{flex:1; height:4px; border-radius:4px; background:var(--glass-border);}
+  .stepper span.done{background:var(--accent);}
+
+  .center-col{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; text-align:center; padding:24px;}
+  .spinner-ring{width:92px;height:92px;border-radius:50%;border:5px solid var(--glass-border);border-top-color:var(--accent);animation:spin 1s linear infinite; margin-bottom:26px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .countdown-num{font-size:64px;font-weight:800;letter-spacing:-0.03em;margin-bottom:10px;}
+
+  .kyc-check{display:flex; align-items:center; gap:12px; padding:16px; margin-bottom:12px;}
+  .kyc-check .status-dot{width:12px;height:12px;border-radius:50%;background:#c8a400; flex-shrink:0;}
+  .kyc-check.approved .status-dot{background:var(--green);}
+  .kyc-check.rejected .status-dot{background:var(--red);}
+
+  .doc-options{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .doc-chip{padding:10px 16px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); font-size:13px; cursor:pointer; font-weight:600;}
+  .doc-chip.selected{border-color:var(--accent); background:rgba(58,160,255,.18); color:var(--accent);}
+  .file-drop{border:1.5px dashed var(--glass-border); border-radius:16px; padding:22px; text-align:center; font-size:14px; color:var(--text-dim); cursor:pointer;}
+  .file-drop.filled{border-color:var(--green); color:var(--green);}
+
+  .amount-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px;}
+  .amount-chip{padding:14px 0; text-align:center; border-radius:14px; border:1px solid var(--glass-border); background:var(--glass-bg); font-weight:700; cursor:pointer;}
+  .amount-chip.selected{border-color:var(--accent); background:rgba(58,160,255,.18); color:var(--accent);}
+
+  /* dashboard */
+  .dash-topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; margin:10px 12px 4px;}
+  .balance-pill{display:flex;align-items:center;gap:10px;padding:9px 16px;}
+  .demo-badge{font-size:11px; font-weight:800; color:#d7a900; background:rgba(215,169,0,.15); padding:4px 9px; border-radius:8px; letter-spacing:.03em;}
+  .bal-amount{font-weight:800; font-size:16px;}
+  .deposit-btn{background:var(--green); color:#04241a; padding:9px 16px; border-radius:12px; font-weight:800; font-size:13px; border:none;}
+
+  .leader-strip{margin:8px 12px; padding:10px 16px; overflow:hidden; white-space:nowrap; position:relative; font-size:13px;}
+  .leader-strip .track{display:inline-block; animation:ticker 22s linear infinite;}
+  @keyframes ticker{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+  .leader-strip .win{color:var(--green); font-weight:700; margin-right:34px;}
+
+  .terminal-wrap{margin:8px 12px 12px; padding:0; overflow:hidden;}
+  .terminal-head{display:flex;align-items:center;justify-content:space-between; padding:16px 18px;}
+  .pair-name{font-weight:800; font-size:18px;}
+  .chart-area{height:400px; margin:0; border-radius:0; background:transparent;}
+  .trade-controls{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px 18px 4px;}
+  .trade-amt-row{display:flex; align-items:center; gap:10px; padding:0 18px 14px;}
+  .trade-amt-row input{flex:1; padding:12px 14px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-size:15px; font-family:var(--font);}
+  .buy-btn{background:linear-gradient(135deg,#1fce7a,#0fa860); color:#04241a;}
+  .sell-btn{background:linear-gradient(135deg,#ff4f5e,#d42636); color:#3a0407;}
+
+  .nav{
+    position:fixed; bottom:14px; left:14px; right:14px; z-index:50;
+    display:flex; justify-content:space-around; align-items:center;
+    padding:10px 6px; border-radius:22px;
+  }
+  .nav-item{display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--text-dim); font-size:10px; font-weight:700; flex:1; cursor:pointer; padding:6px 0;}
+  .nav-item.active{color:var(--accent);}
+  .nav-item svg{width:22px; height:22px;}
+
+  .id-badge{display:flex; align-items:center; justify-content:space-between; padding:20px; margin-bottom:14px;}
+  .id-badge .tid{font-size:26px; font-weight:800; letter-spacing:.04em;}
+  .status-pill{font-size:11px; font-weight:800; padding:5px 12px; border-radius:20px;}
+  .status-pill.approved{background:rgba(31,206,122,.18); color:var(--green);}
+  .status-pill.pending{background:rgba(215,169,0,.18); color:#d7a900;}
+  .status-pill.not_submitted, .status-pill.rejected{background:rgba(255,79,94,.18); color:var(--red);}
+
+  .theme-row{display:flex; gap:12px; margin-bottom:20px;}
+  .theme-opt{flex:1; padding:16px; text-align:center; border-radius:16px; border:1.5px solid var(--glass-border); cursor:pointer; font-weight:700; font-size:13px;}
+  .theme-opt.selected{border-color:var(--accent); color:var(--accent);}
+
+  .why-grid{display:grid; gap:28px; padding:36px 24px 10px; text-align:center;}
+  .why-icon{width:64px;height:64px;margin:0 auto 14px;}
+  .why-title{font-weight:800; font-size:16px; letter-spacing:.02em; margin-bottom:8px;}
+  .why-desc{color:var(--text-dim); font-size:14px; line-height:1.5;}
+  .section-title{font-size:26px; font-weight:800; text-align:center; padding:36px 24px 6px; letter-spacing:-0.02em;}
+  .section-sub{color:var(--text-dim); font-size:14px; text-align:center; padding:0 24px; line-height:1.5; margin-bottom:18px;}
+  .review-strip{overflow:hidden; padding:6px 0 20px; position:relative;}
+  .review-track{display:flex; gap:16px; width:max-content; animation:reviewScroll 34s linear infinite; padding:0 20px;}
+  .review-strip:hover .review-track{animation-play-state:paused;}
+  @keyframes reviewScroll{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+  .review-card{padding:22px; width:270px; flex-shrink:0;}
+  .stars{color:#2f9bff; letter-spacing:2px; margin-bottom:8px;}
+  .review-date{color:var(--text-dim); font-size:12px; margin-bottom:14px;}
+  .review-text{font-size:14px; line-height:1.6; margin-bottom:14px;}
+  .review-author{display:flex; align-items:center; gap:12px; padding-top:14px; border-top:1px solid var(--glass-border);}
+  .avatar-dot{width:38px;height:38px;border-radius:50%; background:linear-gradient(135deg,#e21b1b 50%,#1a7a3c 50%);}
+  .author-name{font-weight:700; font-size:14px;}
+  .author-uid{color:var(--text-dim); font-size:12px;}
+  .pay-grid{padding:16px 0 10px;}
+  .pay-logo{padding:8px; text-align:center; position:relative; display:flex; align-items:center; justify-content:center;}
+  .pay-logo img{max-width:96%; max-height:64px; object-fit:contain;}
+  .pay-logo.disabled{opacity:.4;}
+  .pay-soon{position:absolute; top:8px; right:8px; font-size:9px; font-weight:800; color:var(--text-dim); background:var(--glass-border); padding:3px 7px; border-radius:6px; letter-spacing:.03em;}
+  .risk-box{margin:30px 16px 16px; padding:22px; font-size:12.5px; line-height:1.7; color:var(--text-dim);}
+  .risk-title{display:flex; align-items:center; gap:8px; font-weight:800; color:var(--text-main); margin-bottom:12px; font-size:14px;}
+  .footer-links{padding:6px 24px 40px; display:flex; flex-direction:column; gap:14px;}
+  .footer-links a{color:var(--accent); font-size:14px; text-decoration:none; border-bottom:1px solid var(--glass-border); padding-bottom:10px;}
+  .footer-brand{display:flex; align-items:center; gap:8px; padding:10px 24px 4px; font-weight:800; opacity:.6;}
+  .legal-page{padding:20px;}
+  .legal-page h1{font-size:26px; font-weight:800; margin:10px 0 18px;}
+  .legal-page h3{font-size:16px; font-weight:800; margin:22px 0 8px;}
+  .legal-page p, .legal-page li{color:var(--text-dim); font-size:14px; line-height:1.7;}
+  .legal-page ul{padding-left:18px; margin:8px 0;}
+  .contact-item{display:flex; align-items:center; gap:12px; padding:16px; margin-bottom:10px;}
+  .contact-item svg{width:20px;height:20px; flex-shrink:0; color:var(--accent);}
+  .toast.show{opacity:1; top:28px;}
+  .toast.err{background:rgba(255,79,94,.95); color:#fff;}
+  .toast.ok{background:rgba(31,206,122,.95); color:#04241a;}
+
+  .link-text{color:var(--accent); font-weight:600; text-decoration:none; font-size:14px;}
+  .muted{color:var(--text-dim); font-size:13px;}
+  .h2{font-size:22px; font-weight:800; margin:0 0 6px; letter-spacing:-0.02em;}
+  .skip-row{text-align:center; margin-top:10px;}
+  .ref-item{display:flex; justify-content:space-between; padding:14px; border-radius:14px; margin-bottom:8px;}
+
+  /* ---------- Site navigation bar ---------- */
+  .site-nav{position:sticky; top:0; z-index:60; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px;
+    padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top));}
+  .site-nav::before{content:""; position:absolute; inset:0; z-index:-1; background:rgba(6,11,24,.72); border-bottom:1px solid rgba(255,255,255,.10);
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);}
+  [data-theme="white"] .site-nav::before{background:rgba(255,255,255,.78); border-bottom-color:rgba(10,30,66,.12);}
+  .nav-burger{position:relative; z-index:90; justify-self:start; width:44px; height:44px; padding:0; border-radius:12px; cursor:pointer;
+    border:1px solid var(--glass-border, rgba(255,255,255,.14)); background:var(--glass-bg, rgba(255,255,255,.06));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;}
+  .nav-burger span{display:block; width:20px; height:2px; border-radius:2px; background:var(--text-main, #f2f6ff); transition:transform .25s ease, opacity .2s ease;}
+  .nav-burger.is-open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .nav-burger.is-open span:nth-child(2){opacity:0;}
+  .nav-burger.is-open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+  .nav-brand{justify-self:center; display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; letter-spacing:-.02em;
+    color:var(--text-main, #f2f6ff); text-decoration:none; white-space:nowrap;}
+  .nav-brand img{width:28px; height:28px; border-radius:50%; object-fit:cover;}
+  .nav-right{justify-self:end; display:flex; align-items:center; min-height:44px;}
+  .nav-right .btn{padding:10px 16px; font-size:14px; white-space:nowrap;}
+  .nav-links{position:fixed; top:0; bottom:0; left:0; width:min(290px, 84vw); padding:78px 14px 24px; display:flex; flex-direction:column; gap:4px;
+    background:rgba(8,14,30,.97); border-right:1px solid rgba(255,255,255,.12); transform:translateX(-103%); transition:transform .3s ease; z-index:80; overflow-y:auto;}
+  [data-theme="white"] .nav-links{background:rgba(248,250,255,.98); border-right-color:rgba(10,30,66,.12);}
+  .nav-links.open{transform:translateX(0);}
+  .nav-links a{display:block; padding:13px 14px; border-radius:12px; color:var(--text-dim, #8ea0c6); font-size:15px; font-weight:600; text-decoration:none;}
+  .nav-links a:hover, .nav-links a.active{background:var(--glass-bg, rgba(255,255,255,.06)); color:var(--text-main, #f2f6ff);}
+  .nav-links a.active{color:var(--accent, #3aa0ff);}
+  .nav-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:70;}
+  .nav-overlay.show{display:block;}
+  @media (min-width:1200px){
+    .site-nav{grid-template-columns:auto 1fr auto; padding:12px 32px;}
+    .nav-burger, .nav-overlay, .nav-overlay.show{display:none;}
+    .nav-brand{grid-column:1; justify-self:start;}
+    .nav-links{grid-column:2; position:static; transform:none; width:auto; padding:0; flex-direction:row; justify-content:center; gap:2px; background:none; border:none; overflow:visible;}
+    .nav-links a{padding:9px 12px; font-size:14px;}
+    .nav-right{grid-column:3;}
+  }
+</style>
+</head>
+<body data-theme="black">
+
+<!-- ===================== HOME ===================== -->
+<section id="screen-home" class="screen active">
+  <header class="site-nav">
+    <button class="nav-burger" type="button" aria-label="Menu" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button>
+    <a class="nav-brand" href="index.html"><img src="images/myqfx-logo.png" alt="MyQFX"><span>MyQFX</span></a>
+    <div class="nav-right"><button class="btn btn-primary" onclick="go('login')">Log In</button></div>
+    <nav class="nav-links" id="nav-links" aria-label="Main menu">
+      <a href="index.html" class="active">Home</a>
+      <a href="legal-risk.html">Risk Disclosure</a>
+      <a href="legal-contacts.html">Contacts</a>
+      <a href="legal-terms.html">Terms &amp; Conditions</a>
+      <a href="legal-aml.html">AML &amp; KYC Policy</a>
+      <a href="legal-privacy.html">Privacy Policy</a>
+      <a href="legal-payment.html">Payment Policy</a>
+    </nav>
+    <div class="nav-overlay" id="nav-overlay" onclick="toggleNav(false)"></div>
+  </header>
+  <div class="hero">
+    <h1>The right place for<br>online trading on<br>financial markets</h1>
+    <p>The most user-friendly interface. Get access to trade over 100 global assets, instantly funded with crypto.</p>
+    <button class="btn btn-primary btn-block" onclick="go('register')">Registration</button>
+  </div>
+  <div class="container" style="margin-bottom:20px;">
+    <div class="glass" style="padding:10px; border-radius:20px;">
+      <div style="position:relative; width:100%; padding-top:56.25%; border-radius:14px; overflow:hidden;">
+        <iframe src="https://www.youtube.com/embed/ur1EaSGu72Y" title="MyQFX" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute; top:0; left:0; width:100%; height:100%;"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="glass card">
+      <div class="h2">$100</div><div class="muted" style="margin-bottom:14px;">Minimum deposit amount</div>
+      <div class="h2">USDT</div><div class="muted" style="margin-bottom:14px;">TRC20 / ERC20 supported</div>
+      <div class="h2">$0</div><div class="muted">No commission on deposit and withdrawal</div>
+    </div>
+  </div>
+
+  <!-- Why choose us -->
+  <div class="section-title">Why choose us?</div>
+  <div class="why-grid">
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M3 8l8-5 8 5M4 9v9h6v-6h4v6h6V9"/><path d="M3 8l9 5 9-5"/></svg>
+      <div class="why-title">FLEXIBLE TRADING</div>
+      <div class="why-desc">Latest trends: quick and digital trading, express trades, pending trades, copy trading. Payouts of up to 218%.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M12 3l9 4-9 4-9-4 9-4z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
+      <div class="why-title">COMPREHENSIVE EDUCATION</div>
+      <div class="why-desc">Our help section contains tutorials, guides and various trading strategies.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="15" r="5"/></svg>
+      <div class="why-title">DIVERSE TRADING INSTRUMENTS</div>
+      <div class="why-desc">Assets suitable for any trader: currency, commodities, stocks.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 13l3-3 3 2 5-6"/></svg>
+      <div class="why-title">DEMO ACCOUNT</div>
+      <div class="why-desc">Try all platform benefits on the Demo account using virtual money. No investment needed, no risks involved.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M4 5h13l-1 8H6z"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/><circle cx="18" cy="8" r="1.6"/></svg>
+      <div class="why-title">EASY DEPOSITS AND WITHDRAWALS</div>
+      <div class="why-desc">Use the most convenient payment method for hassle-free deposits and withdrawals.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><circle cx="12" cy="9" r="6.5"/><path d="M12 6l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 11.9 9.6 13.2l.5-2.6-1.9-1.8 2.6-.4z"/><path d="M9 14.5L7 21l5-2 5 2-2-6.5"/></svg>
+      <div class="why-title">HIGH CUSTOMER LOYALTY</div>
+      <div class="why-desc">Trading tournaments, regular bonuses, gifts, promo codes and contests are available to any trader.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div class="why-title">TRADING ADVANTAGES</div>
+      <div class="why-desc">Use cashback and other advantages for a more comfortable trading experience with minimal risks.</div>
+    </div>
+    <div>
+      <svg class="why-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M7 17V9M12 17V5M17 17v-6"/></svg>
+      <div class="why-title">INDICATORS AND SIGNALS</div>
+      <div class="why-desc">Everything you need for a top-tier trading experience including popular indicators and signals.</div>
+    </div>
+  </div>
+  <div style="text-align:center; padding:24px 24px 8px;">
+    <button class="btn btn-primary" onclick="go('register')">Start Trading</button>
+  </div>
+
+  <!-- Reviews -->
+  <div class="section-title">What people say about us</div>
+  <div class="section-sub">More than 10 million customers worldwide trust us and earn daily. Your feedback helps us improve our platform and provide you with the best trading experience tailored to your needs.</div>
+  <div class="review-strip">
+    <div class="review-track" id="review-track"></div>
+  </div>
+
+  <!-- Payment methods -->
+  <div class="section-title">50+ payment methods</div>
+  <div class="section-sub">Fast, secure deposits and withdrawals with your preferred payment method.</div>
+  <div class="pay-grid">
+    <img src="images/payment-methods.png" alt="Payment methods" style="width:100%; border-radius:16px;">
+  </div>
+
+  <!-- Risk warning -->
+  <div class="glass risk-box">
+    <div class="risk-title">⚠ RISK WARNING</div>
+    Investing in financial products involves risks. Past performance does not guarantee future returns, and values may fluctuate due to market conditions and changes in underlying assets. Any forecasts or illustrations are for reference only and are not guarantees. This platform does not constitute an invitation or recommendation to invest. Before investing, seek advice from financial, legal, and tax professionals, and assess whether the product suits your goals, risk tolerance, and circumstances.
+    <br><br>* Minimum deposit is $100. Only USDT (TRC20/ERC20) is currently supported.
+  </div>
+
+  <div class="footer-links">
+    <a href="legal-risk.html">Risk Disclosure</a>
+    <a href="legal-contacts.html">Contacts</a>
+    <a href="legal-terms.html">Terms and Conditions</a>
+    <a href="legal-aml.html">AML and KYC policy</a>
+    <a href="legal-privacy.html">Privacy policy</a>
+    <a href="legal-payment.html">Payment policy</a>
+  </div>
+  <div class="footer-brand"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:20px;height:20px;border-radius:50%;object-fit:cover;">MyQFX</div>
+  <div style="padding:8px 24px 0;"><img src="images/abrixlabs-logo.png" alt="ABRIXLAB" style="height:20px; opacity:.6;"></div>
+  <div class="footer-copy">Lavish Chowdhury — Founder and CEO of ABRIXLAB and MyQFX</div>
+  <div class="footer-copy">21+ &nbsp;·&nbsp; Copyright © 2026</div>
+</section>
+
+<!-- ===================== LEGAL PAGES (home only) ===================== -->
+<!-- ===================== LOGIN ===================== -->
+<section id="screen-login" class="screen">
+  <div class="topbar">
+    <a class="link-text" onclick="go('home')">‹ To home page</a>
+  </div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Sign In</div>
+      <div class="muted" style="margin-bottom:20px;">Not registered yet? <a class="link-text" onclick="go('register')">Registration</a></div>
+      <div class="field"><label>Email</label><input type="email" id="li-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-block" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REGISTER STEP 1 ===================== -->
+<section id="screen-register" class="screen">
+  <div class="topbar"><a class="link-text" onclick="go('home')">‹ To home page</a></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Create account</div>
+      <div class="muted" style="margin-bottom:20px;">Tell us a little about you to get started.</div>
+      <div class="field">
+        <label>Nationality</label>
+        <select id="reg-nationality">
+          <option value="">Select country</option>
+          <option>Bangladesh</option><option>India</option><option>Pakistan</option><option>Nigeria</option>
+          <option>Indonesia</option><option>Vietnam</option><option>Philippines</option><option>Egypt</option>
+          <option>United Arab Emirates</option><option>Malaysia</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Full name</label><input type="text" id="reg-name" placeholder="Your full name"></div>
+      <button class="btn btn-primary btn-block" onclick="doRegister()">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: CONTACT ===================== -->
+<section id="screen-contact" class="screen">
+  <div class="stepper"><span class="done"></span><span></span><span></span><span></span><span></span></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Contact details</div>
+      <div class="muted" style="margin-bottom:20px;">We'll use this to secure your account.</div>
+      <div class="field"><label>Email</label><input type="email" id="ob-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Phone number</label><input type="tel" id="ob-phone" placeholder="+880 1XXXXXXXXX"></div>
+      <button class="btn btn-primary btn-block" onclick="saveContact()">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: KYC ===================== -->
+<section id="screen-kyc" class="screen">
+  <div class="stepper"><span class="done"></span><span class="done"></span><span></span><span></span><span></span></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Identity verification</div>
+      <div class="muted" style="margin-bottom:16px;">Choose a document type and upload a clear photo.</div>
+      <div class="doc-options" id="identity-doc-types">
+        <div class="doc-chip" data-val="passport">Passport</div>
+        <div class="doc-chip" data-val="idcard">ID Card</div>
+        <div class="doc-chip" data-val="license">Driving License</div>
+      </div>
+      <div class="field"><label>Document number</label><input type="text" id="identity-doc-number" placeholder="e.g. AB1234567"></div>
+    </div>
+    <div class="glass card">
+      <div class="h2">Address verification</div>
+      <div class="muted" style="margin-bottom:16px;">Same document types accepted.</div>
+      <div class="doc-options" id="address-doc-types">
+        <div class="doc-chip" data-val="passport">Passport</div>
+        <div class="doc-chip" data-val="idcard">ID Card</div>
+        <div class="doc-chip" data-val="license">Driving License</div>
+      </div>
+      <div class="field"><label>Document number</label><input type="text" id="address-doc-number" placeholder="e.g. AB1234567"></div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="submitKycStep()">Submit for verification</button>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: KYC PENDING ===================== -->
+<section id="screen-kyc-pending" class="screen">
+  <div class="center-col">
+    <div class="spinner-ring"></div>
+    <div class="h2">Verification in progress</div>
+    <p class="muted">Don't leave this page. Wait until verification is completed.</p>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: PASSWORD ===================== -->
+<section id="screen-password" class="screen">
+  <div class="stepper"><span class="done"></span><span class="done"></span><span class="done"></span><span></span><span></span></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Set a password</div>
+      <div class="muted" style="margin-bottom:20px;">Verification approved. Now secure your account.</div>
+      <div class="field"><label>Password</label><input type="password" id="pw-1" placeholder="••••••••"></div>
+      <div class="field"><label>Confirm password</label><input type="password" id="pw-2" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-block" onclick="doSetPassword()">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: REFERRAL ===================== -->
+<section id="screen-referral" class="screen">
+  <div class="stepper"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span></span></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Have a referral code?</div>
+      <div class="muted" style="margin-bottom:20px;">Enter a code to get a 5% bonus on your first deposit.</div>
+      <div class="field"><label>Referral code (optional)</label><input type="text" id="ref-code" placeholder="REF1234567"></div>
+      <button class="btn btn-primary btn-block" onclick="applyReferralStep()">Apply & Continue</button>
+      <div class="skip-row"><a class="link-text" onclick="go('deposit')">Skip</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ONBOARDING: DEPOSIT ===================== -->
+<section id="screen-deposit" class="screen">
+  <div class="stepper"><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span><span class="done"></span></div>
+  <div class="container" style="padding-top:20px;">
+    <div class="glass card">
+      <div class="h2">Fund your account</div>
+      <div class="muted" style="margin-bottom:16px; color:var(--green); font-weight:600;">Get a 10% bonus credited instantly on approval.</div>
+      <div class="amount-grid" id="amount-grid">
+        <div class="amount-chip" data-val="100">$100</div>
+        <div class="amount-chip" data-val="250">$250</div>
+        <div class="amount-chip" data-val="500">$500</div>
+        <div class="amount-chip" data-val="1000">$1000</div>
+        <div class="amount-chip" data-val="2000">$2000</div>
+        <div class="amount-chip" data-val="5000">$5000</div>
+        <div class="amount-chip" data-val="10000">$10000</div>
+      </div>
+      <div class="field">
+        <label>Payment method</label>
+        <select id="dep-method" onchange="checkPaymentMethod()">
+          <option value="usdt">USDT (Crypto)</option>
+          <option value="visa">VISA / Mastercard — Coming soon</option>
+          <option value="citibank">Citibank — Coming soon</option>
+          <option value="jetonbank">Jetonbank — Coming soon</option>
+          <option value="pix">Pix — Coming soon</option>
+          <option value="binance">Binance — Coming soon</option>
+          <option value="amex">Amex — Coming soon</option>
+          <option value="wise">Wise — Coming soon</option>
+          <option value="upi">UPI — Coming soon</option>
+          <option value="paypal">PayPal — Coming soon</option>
+          <option value="bkash">bKash — Coming soon</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Network</label>
+        <select id="dep-network" onchange="updateDepositWallet()"><option value="TRC20">TRC20</option><option value="ERC20">ERC20</option></select>
+      </div>
+      <div class="field"><label>Send USDT to this wallet address</label>
+        <input type="text" readonly value="" id="dep-wallet" onclick="copyWallet()">
+      </div>
+      <div class="field"><label>Transaction ID (TrxID)</label><input type="text" id="dep-trxid" placeholder="Paste your transaction hash"></div>
+      <button class="btn btn-primary btn-block" onclick="submitDepositStep()">Submit Payment</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROCESSING ===================== -->
+<section id="screen-processing" class="screen">
+  <div class="center-col">
+    <div class="countdown-num" id="countdown-display">10</div>
+    <div class="h2">Setting up your account</div>
+    <p class="muted">Just a moment while we prepare your dashboard.</p>
+  </div>
+</section>
+
+<!-- ===================== DASHBOARD: TRADE ===================== -->
+<section id="screen-dashboard" class="screen">
+  <div class="glass dash-topbar">
+    <div class="balance-pill glass">
+      <span class="demo-badge" id="acct-mode">LIVE</span>
+      <span class="bal-amount" id="dash-balance">$0.00</span>
+    </div>
+    <button class="deposit-btn" onclick="go('deposit-quick')">+ Deposit</button>
+  </div>
+
+  <div class="glass leader-strip">
+    <div class="track" id="leader-track"></div>
+  </div>
+
+  <div class="glass terminal-wrap">
+    <div class="terminal-head">
+      <div class="pair-name">BTC/USD</div>
+    </div>
+    <div class="chart-area" style="height:400px; padding:0; background:transparent;">
+      <!-- TradingView Widget BEGIN -->
+      <div class="tradingview-widget-container" style="height:100%;width:100%">
+        <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+        <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/symbols/BTCUSD/?exchange=BITSTAMP" rel="noopener nofollow" target="_blank"><span class="blue-text">Bitcoin price</span></a><span class="trademark"> by TradingView</span></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+        {
+          "allow_symbol_change": true,
+          "calendar": false,
+          "details": true,
+          "hide_side_toolbar": false,
+          "hide_top_toolbar": false,
+          "hide_legend": false,
+          "hide_volume": true,
+          "hotlist": false,
+          "interval": "1",
+          "locale": "en",
+          "save_image": false,
+          "style": "1",
+          "symbol": "BITSTAMP:BTCUSD",
+          "theme": "dark",
+          "timezone": "Asia/Dhaka",
+          "backgroundColor": "#0F0F0F",
+          "gridColor": "rgba(242, 242, 242, 0.2)",
+          "watchlist": [],
+          "withdateranges": true,
+          "compareSymbols": [],
+          "support_host": "https://www.tradingview.com",
+          "studies": [],
+          "autosize": true
+        }
+        </script>
+      </div>
+      <!-- TradingView Widget END -->
+    </div>
+    <div class="trade-amt-row">
+      <input type="number" id="trade-amount" placeholder="Amount ($)" value="10">
+    </div>
+    <div class="trade-controls" style="padding-bottom:18px;">
+      <button class="btn buy-btn" onclick="placeTrade('buy')">▲ BUY</button>
+      <button class="btn sell-btn" onclick="placeTrade('sell')">▼ SELL</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROFILE ===================== -->
+<section id="screen-profile" class="screen">
+  <div class="topbar"><div class="h2" style="margin:0;">Profile</div><div></div></div>
+  <div class="container">
+    <div class="glass id-badge">
+      <div>
+        <div class="muted">Trading ID</div>
+        <div class="tid" id="profile-tid">-------</div>
+      </div>
+      <span class="status-pill" id="profile-status">-</span>
+    </div>
+    <div class="glass card">
+      <div class="field"><label>Name</label><div id="profile-name" style="font-weight:600;">-</div></div>
+      <div class="field"><label>Email</label><div id="profile-email" style="font-weight:600;">-</div></div>
+      <div class="field"><label>Nationality</label><div id="profile-nat" style="font-weight:600;">-</div></div>
+    </div>
+    <div class="glass card">
+      <div class="h2" style="font-size:17px;">Withdraw funds</div>
+      <div class="field"><label>Amount ($)</label><input type="number" id="wd-amount" placeholder="0.00"></div>
+      <div class="field"><label>USDT wallet address</label><input type="text" id="wd-address" placeholder="Your receiving wallet"></div>
+      <div class="field"><label>Network</label>
+        <select id="wd-network"><option value="TRC20">TRC20</option><option value="ERC20">ERC20</option></select>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="doWithdraw()">Request Withdrawal</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REFERRAL DASHBOARD ===================== -->
+<section id="screen-refdash" class="screen">
+  <div class="topbar"><div class="h2" style="margin:0;">Referrals</div><div></div></div>
+  <div class="container">
+    <div class="glass card">
+      <div class="muted">Your referral code</div>
+      <div class="h2" id="my-ref-code" style="margin-top:4px;">-</div>
+      <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="copyRefCode()">Copy code</button>
+    </div>
+    <div class="glass card">
+      <div class="muted" style="margin-bottom:12px;">Total referrals: <b id="ref-count">0</b></div>
+      <div id="ref-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section id="screen-settings" class="screen">
+  <div class="topbar"><div class="h2" style="margin:0;">Settings</div><div></div></div>
+  <div class="container">
+    <div class="glass card">
+      <div class="muted" style="margin-bottom:12px; font-weight:600;">Theme</div>
+      <div class="theme-row">
+        <div class="theme-opt" id="theme-black-opt" onclick="setThemeChoice('black')">Black</div>
+        <div class="theme-opt" id="theme-white-opt" onclick="setThemeChoice('white')">White</div>
+      </div>
+    </div>
+    <div class="glass card">
+      <div class="muted" style="margin-bottom:12px; font-weight:600;">Change password</div>
+      <div class="field"><label>Current password</label><input type="password" id="cp-old"></div>
+      <div class="field"><label>New password</label><input type="password" id="cp-new"></div>
+      <button class="btn btn-primary btn-block" onclick="doChangePassword()">Update password</button>
+    </div>
+    <button class="btn btn-ghost btn-block" onclick="logout()">Log out</button>
+  </div>
+</section>
+
+<!-- ===================== BOTTOM NAV (dashboard screens only) ===================== -->
+<div class="nav glass" id="bottom-nav" style="display:none;">
+  <div class="nav-item" data-nav="dashboard" onclick="navTo('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Trade
+  </div>
+  <div class="nav-item" data-nav="profile" onclick="navTo('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profile
+  </div>
+  <div class="nav-item" data-nav="refdash" onclick="navTo('refdash')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10.5 9.5l4 4"/></svg>Refs
+  </div>
+  <div class="nav-item" data-nav="settings" onclick="navTo('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 005 12a7 7 0 00.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.07-.4.1-.8.1-1.2z"/></svg>Settings
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,24,.75); backdrop-filter:blur(4px); z-index:500; align-items:center; justify-content:center;">
+  <div class="spinner-ring"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG - REQUIRED
+   ========================================================= */
+const API_URL = "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_EXEC_URL_HERE"; // <-- REQUIRED, nothing works without this
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = {
+  tradeId: localStorage.getItem('tradeId') || null,
+  identityDocType: null, addressDocType: null,
+  depositAmount: null,
+  theme: localStorage.getItem('theme') || 'black'
+};
+document.body.setAttribute('data-theme', state.theme);
+
+/* =========================================================
+   API HELPER
+   ========================================================= */
+function showLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'flex';
+}
+function hideLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+
+async function api(action, payload, showLoading) {
+  if (showLoading === undefined) showLoading = true;
+  if (!API_URL || API_URL.indexOf('PASTE_') === 0) {
+    toast('API_URL not configured in user.html', true);
+    throw new Error('API_URL not set');
+  }
+  if (showLoading) showLoadingOverlay();
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify(Object.assign({ action }, payload || {}))
+    });
+    const json = await res.json();
+    if (!json.ok) { toast(json.error || 'Something went wrong', true); throw new Error(json.error); }
+    return json;
+  } finally {
+    if (showLoading) hideLoadingOverlay();
+  }
+}
+
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (isErr ? 'err' : 'ok');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const map = { 'deposit-quick': 'deposit' };
+  const target = document.getElementById('screen-' + (map[id] || id));
+  if (target) target.classList.add('active');
+  const dashScreens = ['dashboard', 'profile', 'refdash', 'settings'];
+  document.getElementById('bottom-nav').style.display = dashScreens.includes(id) ? 'flex' : 'none';
+  if ((map[id] || id) === 'deposit') updateDepositWallet();
+}
+function navTo(id) {
+  go(id);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.nav === id));
+  if (id === 'profile') loadProfile();
+  if (id === 'refdash') loadReferrals();
+  if (id === 'settings') loadSettings();
+}
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+async function doRegister() {
+  const nationality = document.getElementById('reg-nationality').value;
+  const name = document.getElementById('reg-name').value.trim();
+  if (!nationality || !name) return toast('Please fill in both fields', true);
+  const r = await api('register', { nationality, name });
+  state.tradeId = r.tradeId;
+  localStorage.setItem('tradeId', r.tradeId);
+  go('contact');
+}
+
+async function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const password = document.getElementById('li-pass').value;
+  if (!email || !password) return toast('Enter email and password', true);
+  try {
+    const r = await api('login', { email, password });
+    state.tradeId = r.tradeId;
+    localStorage.setItem('tradeId', r.tradeId);
+    if (r.kycStatus !== 'approved') { go('kyc-pending'); pollKycStatus(); return; }
+    enterDashboard();
+  } catch (e) { /* error already toasted by api() */ }
+}
+
+/* =========================================================
+   ONBOARDING: CONTACT -> KYC
+   ========================================================= */
+async function saveContact() {
+  const email = document.getElementById('ob-email').value.trim();
+  const phone = document.getElementById('ob-phone').value.trim();
+  if (!email || !phone) return toast('Enter email and phone', true);
+  state.email = email; state.phone = phone;
+  go('kyc');
+}
+
+document.querySelectorAll('#identity-doc-types .doc-chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('#identity-doc-types .doc-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    state.identityDocType = chip.dataset.val;
+  };
+});
+document.querySelectorAll('#address-doc-types .doc-chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('#address-doc-types .doc-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    state.addressDocType = chip.dataset.val;
+  };
+});
+
+async function submitKycStep() {
+  const identityDocNumber = document.getElementById('identity-doc-number').value.trim();
+  const addressDocNumber = document.getElementById('address-doc-number').value.trim();
+  if (!state.identityDocType || !state.addressDocType) return toast('Select both document types', true);
+  if (!identityDocNumber || !addressDocNumber) return toast('Enter both document numbers', true);
+  await api('submitKyc', {
+    tradeId: state.tradeId, email: state.email, phone: state.phone,
+    identityDocType: state.identityDocType, identityDocNumber,
+    addressDocType: state.addressDocType, addressDocNumber
+  });
+  go('kyc-pending');
+  setTimeout(() => {
+    go('password');
+  }, 5000);
+}
+
+/* Safety net: if a user ever lands on kyc-pending via login (e.g. KYC was
+   manually reset to pending by an admin), poll so they aren't stuck forever.
+   This does not change the auto-approve registration flow above. */
+let kycPollTimer = null;
+async function pollKycStatus() {
+  const r = await api('getOnboardingStatus', { tradeId: state.tradeId }, false);
+  if (r.status === 'approved') {
+    clearInterval(kycPollTimer);
+    enterDashboard();
+  } else if (r.status === 'rejected') {
+    clearInterval(kycPollTimer);
+    toast('Verification was rejected. Please contact support.', true);
+  } else {
+    if (!kycPollTimer) kycPollTimer = setInterval(pollKycStatus, 8000);
+  }
+}
+
+/* =========================================================
+   ONBOARDING: PASSWORD -> REFERRAL -> DEPOSIT
+   ========================================================= */
+async function doSetPassword() {
+  const p1 = document.getElementById('pw-1').value;
+  const p2 = document.getElementById('pw-2').value;
+  if (p1.length < 6) return toast('Password must be at least 6 characters', true);
+  if (p1 !== p2) return toast('Passwords do not match', true);
+  await api('setPassword', { tradeId: state.tradeId, password: p1 });
+  go('referral');
+}
+
+async function applyReferralStep() {
+  const code = document.getElementById('ref-code').value.trim();
+  if (code) await api('applyReferral', { tradeId: state.tradeId, referralCode: code });
+  go('deposit');
+}
+
+document.querySelectorAll('#amount-grid .amount-chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('#amount-grid .amount-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    state.depositAmount = chip.dataset.val;
+  };
+});
+function checkPaymentMethod() {
+  const sel = document.getElementById('dep-method');
+  if (sel.value !== 'usdt') {
+    toast('This payment method is coming soon. Please use USDT for now.', true);
+    sel.value = 'usdt';
+  }
+}
+// TRC20/ERC20 wallet addresses - find markers below to paste your real addresses
+const WALLET_ADDRESSES = {
+  TRC20: 'TY69VhYNmx4sifGwiZ4epCC4sthbEC4stF',
+  ERC20: '0x98958164C169E591bcC4558457644B40f821B153'
+};
+function updateDepositWallet() {
+  const network = document.getElementById('dep-network').value;
+  document.getElementById('dep-wallet').value = WALLET_ADDRESSES[network] || '';
+}
+function copyWallet() {
+  const el = document.getElementById('dep-wallet');
+  el.select(); document.execCommand('copy'); toast('Wallet address copied');
+}
+async function submitDepositStep() {
+  const amount = state.depositAmount;
+  const network = document.getElementById('dep-network').value;
+  const trxId = document.getElementById('dep-trxid').value.trim();
+  if (!amount) return toast('Select an amount', true);
+  if (!trxId) return toast('Enter your transaction ID', true);
+  await api('submitDeposit', {
+    tradeId: state.tradeId, amount, network, trxId,
+    walletAddress: document.getElementById('dep-wallet').value
+  });
+  go('processing');
+  runProcessingCountdown();
+}
+
+function runProcessingCountdown() {
+  let n = 5;
+  const el = document.getElementById('countdown-display');
+  el.textContent = n;
+  const timer = setInterval(() => {
+    n--;
+    el.textContent = n;
+    if (n <= 0) { clearInterval(timer); enterDashboard(); }
+  }, 1000);
+}
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+let dashboardPollTimer = null;
+async function enterDashboard() {
+  go('dashboard');
+  navTo('dashboard');
+  await loadDashboardData(true);
+  startLeaderboard();
+  if (dashboardPollTimer) clearInterval(dashboardPollTimer);
+  dashboardPollTimer = setInterval(loadDashboardData, 2000);
+}
+
+async function loadDashboardData(showLoading) {
+  const r = await api('getUserDashboard', { tradeId: state.tradeId }, !!showLoading);
+  document.getElementById('dash-balance').textContent = '$' + Number(r.balance).toFixed(2);
+  document.body.setAttribute('data-theme', r.theme || 'black');
+}
+
+function logout() {
+  localStorage.removeItem('tradeId');
+  state.tradeId = null;
+  if (dashboardPollTimer) { clearInterval(dashboardPollTimer); dashboardPollTimer = null; }
+  go('home');
+}
+
+/* ---- leaderboard ticker ---- */
+function startLeaderboard() {
+  const names = ['J.K.', 'M.R.', 'A.S.', 'T.H.', 'L.P.', 'S.N.', 'D.C.', 'R.B.'];
+  function spin() {
+    let html = '';
+    for (let i = 0; i < 10; i++) {
+      const name = names[Math.floor(Math.random() * names.length)];
+      const amt = (Math.random() * 900 + 20).toFixed(2);
+      html += `<span class="win">${name} +$${amt}</span>`;
+    }
+    document.getElementById('leader-track').innerHTML = html + html;
+  }
+  spin();
+  setInterval(spin, 15000);
+}
+
+async function placeTrade(direction) {
+  const amt = Number(document.getElementById('trade-amount').value);
+  if (!amt || amt <= 0) return toast('Enter a valid amount', true);
+  const entryPrice = 0;
+  try {
+    await api('placeTrade', { tradeId: state.tradeId, pair: 'BTC/USD', direction, amount: amt, entryPrice });
+    toast(`${direction === 'buy' ? 'BUY' : 'SELL'} order placed for $${amt}`);
+    loadDashboardData();
+  } catch (e) { /* error already toasted by api() */ }
+}
+
+/* ---- home page reviews strip ---- */
+function renderReviews() {
+  const reviews = [
+    { name: 'Md Miraz B.', uid: '98204228', date: '2026-01-23 18:09:04', stars: 5, text: 'Honestly speaking I had a great experience with this platform, I used many other platforms before but this one stands out for its ease of use.' },
+    { name: 'Fatima R.', uid: '77213045', date: '2026-02-11 09:42:17', stars: 5, text: 'Deposits and withdrawals were fast, support answered all my questions clearly. Very happy with the experience so far.' },
+    { name: 'Arif Hossain', uid: '65108832', date: '2026-02-19 21:15:03', stars: 4, text: 'Good platform overall, the interface feels clean and simple to navigate even as a beginner trader.' },
+    { name: 'Sanjida K.', uid: '90345671', date: '2026-03-02 14:07:55', stars: 5, text: 'The referral bonus was a nice touch and everything worked exactly as described. Will keep using it.' },
+    { name: 'Rahim T.', uid: '54871290', date: '2026-03-10 11:29:40', stars: 5, text: 'Verification was quick and the trading terminal is smooth on mobile. Recommended for beginners.' }
+  ];
+  const cardsHtml = reviews.map(r => `
+    <div class="glass review-card">
+      <div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
+      <div class="review-date">${r.date}</div>
+      <div class="review-text">${r.text}</div>
+      <div class="review-author">
+        <div class="avatar-dot"></div>
+        <div><div class="author-name">${r.name}</div><div class="author-uid">UID ${r.uid}</div></div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('review-track').innerHTML = cardsHtml + cardsHtml;
+}
+
+/* =========================================================
+   PROFILE / WITHDRAW
+   ========================================================= */
+async function loadProfile() {
+  const r = await api('getUserDashboard', { tradeId: state.tradeId });
+  document.getElementById('profile-tid').textContent = r.tradeId;
+  document.getElementById('profile-status').textContent = r.kycStatus;
+  document.getElementById('profile-status').className = 'status-pill ' + r.kycStatus;
+  document.getElementById('profile-name').textContent = r.name || '-';
+  document.getElementById('profile-email').textContent = r.email || '-';
+  document.getElementById('profile-nat').textContent = r.nationality || '-';
+}
+
+async function doWithdraw() {
+  const amount = document.getElementById('wd-amount').value;
+  const walletAddress = document.getElementById('wd-address').value.trim();
+  const network = document.getElementById('wd-network').value;
+  if (!amount || Number(amount) <= 0) return toast('Enter a valid amount', true);
+  if (!walletAddress) return toast('Enter your wallet address', true);
+  await api('submitWithdrawal', { tradeId: state.tradeId, amount, walletAddress, network });
+  toast('Withdrawal request submitted');
+  document.getElementById('wd-amount').value = '';
+  document.getElementById('wd-address').value = '';
+  loadDashboardData();
+}
+
+/* =========================================================
+   REFERRAL DASHBOARD
+   ========================================================= */
+async function loadReferrals() {
+  const dash = await api('getUserDashboard', { tradeId: state.tradeId });
+  document.getElementById('my-ref-code').textContent = dash.referralCode;
+  const r = await api('getReferrals', { tradeId: state.tradeId });
+  document.getElementById('ref-count').textContent = r.count;
+  document.getElementById('ref-list').innerHTML = r.referrals.map(x =>
+    `<div class="ref-item glass"><span>ID ${x.referredTradeId}</span><span style="color:var(--green); font-weight:700;">+$${Number(x.bonus).toFixed(2)}</span></div>`
+  ).join('') || '<div class="muted">No referrals yet.</div>';
+}
+function copyRefCode() {
+  const code = document.getElementById('my-ref-code').textContent;
+  navigator.clipboard.writeText(code);
+  toast('Referral code copied');
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+async function loadSettings() {
+  const r = await api('getUserDashboard', { tradeId: state.tradeId });
+  document.getElementById('theme-black-opt').classList.toggle('selected', r.theme === 'black');
+  document.getElementById('theme-white-opt').classList.toggle('selected', r.theme === 'white');
+}
+async function setThemeChoice(t) {
+  document.body.setAttribute('data-theme', t);
+  localStorage.setItem('theme', t);
+  await api('setTheme', { tradeId: state.tradeId, theme: t });
+  loadSettings();
+}
+async function doChangePassword() {
+  const oldPassword = document.getElementById('cp-old').value;
+  const newPassword = document.getElementById('cp-new').value;
+  if (newPassword.length < 6) return toast('New password too short', true);
+  await api('changePassword', { tradeId: state.tradeId, oldPassword, newPassword });
+  toast('Password updated');
+  document.getElementById('cp-old').value = '';
+  document.getElementById('cp-new').value = '';
+}
+
+/* =========================================================
+   IMAGE PROTECTION: block right-click save and drag-out on all images
+   ========================================================= */
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
+document.addEventListener('dragstart', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
+
+/* =========================================================
+   INIT: resume session if tradeId already stored
+   ========================================================= */
+(function init() {
+  renderReviews();
+  if (state.tradeId) {
+    enterDashboard();
+  }
+})();
+</script>
+
+<script>
+function toggleNav(force) {
+  var links = document.getElementById('nav-links'), ov = document.getElementById('nav-overlay'), b = document.querySelector('.nav-burger');
+  if (!links) return;
+  var open = (typeof force === 'boolean') ? force : !links.classList.contains('open');
+  links.classList.toggle('open', open);
+  ov.classList.toggle('show', open);
+  b.classList.toggle('is-open', open);
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleNav(false); });
+window.addEventListener('resize', function () { if (window.innerWidth >= 1200) toggleNav(false); });
+</script>
+</body>
+</html>

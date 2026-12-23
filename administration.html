@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyQFX Admin</title>
+<style>
+  :root{
+    --bg:#060b18; --glass-bg:rgba(255,255,255,0.06); --glass-border:rgba(255,255,255,0.14);
+    --accent:#3aa0ff; --green:#1fce7a; --red:#ff4f5e; --text-main:#f2f6ff; --text-dim:#8ea0c6;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:var(--font); color:var(--text-main); min-height:100vh;
+    background:radial-gradient(ellipse at top,#122a5c 0%, transparent 55%), var(--bg);
+  }
+  .glass{background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); border-radius:18px;}
+  .wrap{max-width:900px; margin:0 auto; padding:20px;}
+  .center-col{display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;}
+  .login-card{width:100%; max-width:360px; padding:28px;}
+  h1{font-size:22px; margin:0 0 6px; font-weight:800;}
+  .muted{color:var(--text-dim); font-size:13px;}
+  .field{margin:14px 0;}
+  .field label{display:block; font-size:13px; color:var(--text-dim); margin-bottom:6px; font-weight:600;}
+  .field input{width:100%; padding:13px 15px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-size:15px; font-family:var(--font);}
+  .btn{border:none; cursor:pointer; font-weight:700; border-radius:12px; padding:12px 18px; font-size:14px; font-family:var(--font);}
+  .btn-primary{background:linear-gradient(135deg,#1450c7,#2f7dff); color:#fff; width:100%;}
+  .btn-approve{background:var(--green); color:#04241a;}
+  .btn-reject{background:var(--red); color:#3a0407;}
+  .tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .tab{padding:10px 18px; border-radius:12px; cursor:pointer; font-weight:700; font-size:13px; border:1px solid var(--glass-border);}
+  .tab.active{background:var(--accent); color:#04162f; border-color:var(--accent);}
+  .item{padding:16px; margin-bottom:10px;}
+  .item-row{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:8px;}
+  .item-row .tid{font-weight:800; font-size:16px;}
+  .item-meta{font-size:13px; color:var(--text-dim); margin-bottom:10px; line-height:1.6;}
+  .item-actions{display:flex; gap:8px;}
+  .item-actions .btn{flex:1;}
+  .doclink{color:var(--accent); text-decoration:none; font-weight:600;}
+  .empty{text-align:center; padding:40px; color:var(--text-dim);}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;}
+  .badge{background:rgba(58,160,255,.18); color:var(--accent); font-size:11px; font-weight:800; padding:4px 10px; border-radius:8px;}
+  .spinner-ring{width:64px;height:64px;border-radius:50%;border:5px solid var(--glass-border);border-top-color:var(--accent);animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Responsive (phone / tablet / desktop) ---------- */
+  html{-webkit-text-size-adjust:100%;}
+  body{overflow-x:hidden;}
+  .wrap{padding:16px; padding-top:max(16px, env(safe-area-inset-top));}
+  .topbar{gap:10px; flex-wrap:wrap;}
+  .tabs{overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:4px;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{white-space:nowrap; flex:0 0 auto;}
+  .item-row{flex-wrap:wrap;}
+  .item-meta{overflow-wrap:anywhere; word-break:break-word;}
+  input{font-size:16px;} /* stops iOS from zooming when a field is tapped */
+  @media (max-width:520px){
+    h1{font-size:19px;}
+    .login-card{padding:22px;}
+    .item{padding:14px;}
+    .item-actions{flex-direction:column;}
+    .item-actions .btn{width:100%;}
+    .tab{padding:9px 14px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="center-col">
+  <div class="glass login-card">
+    <h1>Admin Panel</h1>
+    <div class="muted" style="margin-bottom:6px;">Sign in to review pending requests.</div>
+    <div class="field"><label>Username</label><input id="au-user" type="text"></div>
+    <div class="field"><label>Password</label><input id="au-pass" type="password"></div>
+    <button class="btn btn-primary" onclick="adminLogin()">Sign In</button>
+  </div>
+</div>
+
+<div id="admin-screen" class="wrap" style="display:none;">
+  <div class="topbar">
+    <h1 style="margin:0;">Approvals</h1>
+    <button class="btn" style="background:var(--glass-bg); color:var(--text-main); border:1px solid var(--glass-border);" onclick="logout()">Log out</button>
+  </div>
+  <div class="glass item" style="margin-bottom:16px;">
+    <div class="item-row"><span class="tid" style="font-size:15px;">Invite CMO</span></div>
+    <div class="item-meta">Send the official CMO appointment email to an address.</div>
+    <div class="field" style="margin:10px 0;">
+      <input id="cmo-invite-email" type="email" placeholder="friend@email.com" style="width:100%; padding:13px 15px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-size:15px; font-family:var(--font);">
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="sendCMOInvite()">Send Invite Email</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="kyc" onclick="switchTab('kyc')">KYC</div>
+    <div class="tab" data-tab="deposits" onclick="switchTab('deposits')">Deposits</div>
+    <div class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">Withdrawals</div>
+    <div class="tab" data-tab="trades" onclick="switchTab('trades')">Open Trades</div>
+    <div class="tab" data-tab="cmoFees" onclick="switchTab('cmoFees')">CMO Fees</div>
+  </div>
+  <div id="list-area"></div>
+</div>
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,24,.75); backdrop-filter:blur(4px); z-index:500; align-items:center; justify-content:center;">
+  <div class="spinner-ring"></div>
+</div>
+
+<script>
+const API_URL = "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_EXEC_URL_HERE";
+
+function showLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'flex';
+}
+function hideLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+
+async function api(action, payload, showLoading) {
+  if (showLoading === undefined) showLoading = true;
+  if (!API_URL || API_URL.indexOf('PASTE_') === 0) { alert('API_URL not configured'); throw new Error('no url'); }
+  if (showLoading) showLoadingOverlay();
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, payload || {})) });
+    const json = await res.json();
+    if (!json.ok) { alert(json.error || 'Error'); throw new Error(json.error); }
+    return json;
+  } finally {
+    if (showLoading) hideLoadingOverlay();
+  }
+}
+
+let currentTab = 'kyc';
+let pendingData = { kyc: [], deposits: [], withdrawals: [], trades: [], cmoFees: [] };
+
+async function adminLogin() {
+  const username = document.getElementById('au-user').value.trim();
+  const password = document.getElementById('au-pass').value;
+  try {
+    const r = await api('adminLogin', { username, password });
+    sessionStorage.setItem('adminToken', r.token);
+    sessionStorage.setItem('adminUser', username);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    loadPending(true);
+  } catch (e) { /* error already alerted by api() */ }
+}
+function logout() {
+  if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; }
+  sessionStorage.removeItem('adminToken');
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+let adminPollTimer = null;
+async function loadPending(showLoading) {
+  const r = await api('adminListPending', {}, !!showLoading);
+  pendingData.kyc = r.kyc; pendingData.deposits = r.deposits; pendingData.withdrawals = r.withdrawals;
+  pendingData.cmoFees = r.cmoFees;
+  const t = await api('adminListOpenTrades', {}, false);
+  pendingData.trades = t.trades;
+  // Don't re-render while the admin is actively typing in a field (e.g. payout %)
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (!typing) render();
+  if (!adminPollTimer) adminPollTimer = setInterval(loadPending, 2000);
+}
+
+function switchTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  render();
+}
+
+function render() {
+  const area = document.getElementById('list-area');
+  const items = pendingData[currentTab] || [];
+  if (!items.length) { area.innerHTML = '<div class="glass empty">No pending ' + currentTab + '.</div>'; return; }
+
+  if (currentTab === 'kyc') {
+    area.innerHTML = items.map(x => `
+      <div class="glass item">
+        <div class="item-row"><span class="tid">ID ${x.tradeId}</span><span class="badge">pending</span></div>
+        <div class="item-meta">
+          Identity: ${x.identityDocType} — <b>${x.identityDocNumber}</b><br>
+          Address: ${x.addressDocType} — <b>${x.addressDocNumber}</b><br>
+          Submitted: ${new Date(x.submittedAt).toLocaleString()}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-approve" onclick="approveKyc('${x.tradeId}', true)">Approve</button>
+          <button class="btn btn-reject" onclick="approveKyc('${x.tradeId}', false)">Reject</button>
+        </div>
+      </div>
+    `).join('');
+  } else if (currentTab === 'deposits') {
+    area.innerHTML = items.map(x => `
+      <div class="glass item">
+        <div class="item-row"><span class="tid">ID ${x.tradeId}</span><span class="badge">$${Number(x.amount).toFixed(2)}</span></div>
+        <div class="item-meta">
+          Network: ${x.network} — TrxID: ${x.trxId}<br>
+          To wallet: ${x.walletAddress}<br>
+          Submitted: ${new Date(x.submittedAt).toLocaleString()}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-approve" onclick="approveDeposit('${x.id}', true)">Approve</button>
+          <button class="btn btn-reject" onclick="approveDeposit('${x.id}', false)">Reject</button>
+        </div>
+      </div>
+    `).join('');
+  } else if (currentTab === 'withdrawals') {
+    area.innerHTML = items.map(x => `
+      <div class="glass item">
+        <div class="item-row"><span class="tid">ID ${x.tradeId}</span><span class="badge">$${Number(x.amount).toFixed(2)}</span></div>
+        <div class="item-meta">
+          Network: ${x.network}<br>
+          To wallet: ${x.walletAddress}<br>
+          Submitted: ${new Date(x.submittedAt).toLocaleString()}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-approve" onclick="approveWithdrawal('${x.id}', true)">Approve (I sent USDT)</button>
+          <button class="btn btn-reject" onclick="approveWithdrawal('${x.id}', false)">Reject</button>
+        </div>
+      </div>
+    `).join('');
+  } else if (currentTab === 'cmoFees') {
+    area.innerHTML = items.map(x => `
+      <div class="glass item">
+        <div class="item-row"><span class="tid">CMO ${x.cmoId}</span><span class="badge">$${Number(x.amount).toFixed(2)}</span></div>
+        <div class="item-meta">
+          Network: ${x.network} — TrxID: ${x.trxId}<br>
+          To wallet: ${x.walletAddress}<br>
+          Submitted: ${new Date(x.submittedAt).toLocaleString()}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-approve" onclick="approveCMOFee('${x.id}', true)">Approve</button>
+          <button class="btn btn-reject" onclick="approveCMOFee('${x.id}', false)">Reject</button>
+        </div>
+      </div>
+    `).join('');
+  } else if (currentTab === 'trades') {
+    area.innerHTML = items.map(x => `
+      <div class="glass item">
+        <div class="item-row"><span class="tid">ID ${x.tradeId}</span><span class="badge">${x.direction.toUpperCase()} $${Number(x.amount).toFixed(2)}</span></div>
+        <div class="item-meta">
+          Pair: ${x.pair} — Entry: $${Number(x.entryPrice).toFixed(2)}<br>
+          Placed: ${new Date(x.placedAt).toLocaleString()}
+        </div>
+        <div class="field">
+          <label>Payout % (used only if WIN)</label>
+          <input type="number" id="payout-${x.id}" value="85" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-main);">
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-approve" onclick="resolveTrade('${x.id}', 'win')">Mark WIN</button>
+          <button class="btn btn-reject" onclick="resolveTrade('${x.id}', 'loss')">Mark LOSS</button>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    area.innerHTML = '<div class="glass empty">Unknown tab.</div>';
+  }
+}
+
+async function approveKyc(tradeId, approve) {
+  await api('adminApproveKyc', { tradeId, approve });
+  loadPending();
+}
+async function approveDeposit(id, approve) {
+  await api('adminApproveDeposit', { id, approve });
+  loadPending();
+}
+async function approveWithdrawal(id, approve) {
+  await api('adminApproveWithdrawal', { id, approve });
+  loadPending();
+}
+async function resolveTrade(id, result) {
+  const payoutPercent = document.getElementById('payout-' + id).value;
+  await api('adminResolveTrade', { id, result, payoutPercent });
+  loadPending();
+}
+async function approveCMOFee(id, approve) {
+  await api('adminApproveCMOFee', { id, approve });
+  loadPending();
+}
+
+async function sendCMOInvite() {
+  const email = document.getElementById('cmo-invite-email').value.trim();
+  if (!email) { alert('Enter an email address'); return; }
+  try {
+    await api('adminSendCMOInvite', { email });
+    alert('Invite email sent to ' + email);
+    document.getElementById('cmo-invite-email').value = '';
+  } catch (e) { /* error already alerted by api() */ }
+}
+
+(function init() {
+  if (sessionStorage.getItem('adminToken')) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    loadPending(true);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MyQFX — CMO</title>
+<style>
+  /* Image protection: block drag, right-click save, and long-press save on all images site-wide */
+  img{
+    -webkit-user-select:none; -moz-user-select:none; user-select:none;
+    -webkit-user-drag:none; user-drag:none;
+    -webkit-touch-callout:none;
+    pointer-events:none;
+  }
+  :root{
+    --blue-deep:#0a1e42; --blue-mid:#1450c7; --blue-bright:#2f7dff; --accent:#3aa0ff;
+    --green:#1fce7a; --red:#ff4f5e; --glass-bg:rgba(255,255,255,0.06); --glass-border:rgba(255,255,255,0.14);
+    --radius:20px; --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+    --bg-app:#060b18; --text-main:#f2f6ff; --text-dim:#8ea0c6;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font); color:var(--text-main); min-height:100vh;
+    background:radial-gradient(ellipse at top,#122a5c 0%, transparent 55%), radial-gradient(ellipse at bottom right,#0d1a38 0%, transparent 60%), var(--bg-app);
+  }
+  .screen{display:none; min-height:100vh; padding-bottom:40px; animation:fadeIn .45s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .glass{background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border-radius:var(--radius);}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:16px 20px;}
+  .logo{display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; letter-spacing:-.02em;}
+  .logo-dot{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--blue-mid),var(--accent));box-shadow:0 0 16px rgba(47,125,255,.5);}
+  .container{padding:0 20px;}
+  .card{padding:24px; margin-bottom:16px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:13px; color:var(--text-dim); margin-bottom:7px; font-weight:600;}
+  .field input, .field select{width:100%; padding:14px 16px; border-radius:14px; font-size:15px; border:1px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-family:var(--font); outline:none;}
+  .field input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(58,160,255,.18);}
+  .btn{border:none; cursor:pointer; font-family:var(--font); font-weight:600; border-radius:14px; padding:13px 20px; font-size:15px;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:linear-gradient(135deg,var(--blue-mid),var(--blue-bright)); color:#fff; box-shadow:0 8px 24px rgba(20,80,199,.35); width:100%;}
+  .btn-ghost{background:var(--glass-bg); color:var(--text-main); border:1px solid var(--glass-border); width:100%;}
+  .h2{font-size:22px; font-weight:800; margin:0 0 6px; letter-spacing:-0.02em;}
+  .muted{color:var(--text-dim); font-size:13px;}
+  .link-text{color:var(--accent); font-weight:600; text-decoration:none; font-size:14px; cursor:pointer;}
+  .center-col{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:70vh; text-align:center; padding:24px;}
+  .spinner-ring{width:80px;height:80px;border-radius:50%;border:5px solid var(--glass-border);border-top-color:var(--accent);animation:spin 1s linear infinite; margin-bottom:24px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .plan-grid{display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:20px;}
+  .plan-card{padding:16px; text-align:center; cursor:pointer; border-radius:16px; border:1.5px solid var(--glass-border); background:var(--glass-bg);}
+  .plan-card.selected{border-color:var(--accent); background:rgba(58,160,255,.18);}
+  .plan-years{font-size:22px; font-weight:800;}
+  .plan-fee{font-size:16px; color:var(--accent); font-weight:700; margin-top:4px;}
+  .verify-box{width:56px; height:64px; text-align:center; font-size:26px; font-weight:800; border-radius:14px; border:1.5px solid var(--glass-border); background:var(--glass-bg); color:var(--text-main); font-family:var(--font); text-transform:uppercase;}
+  .verify-box:focus{border-color:var(--accent); outline:none; box-shadow:0 0 0 3px rgba(58,160,255,.18);}
+  .fee-badge{font-size:34px; font-weight:800; margin:10px 0;}
+  .stat-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;}
+  .stat-box{padding:20px; text-align:left;}
+  .stat-label{font-size:13px; color:var(--text-dim); margin-bottom:8px;}
+  .stat-num{font-size:26px; font-weight:800;}
+  .ref-code-box{display:flex; align-items:center; justify-content:space-between; padding:20px;}
+  .ref-code-val{font-size:20px; font-weight:800; letter-spacing:.02em;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; color:var(--text-dim); font-weight:600; padding:8px 6px; border-bottom:1px solid var(--glass-border);}
+  td{padding:10px 6px; border-bottom:1px solid var(--glass-border);}
+  .toast{position:fixed; top:18px; left:50%; transform:translateX(-50%); padding:13px 20px; border-radius:14px; font-size:14px; font-weight:600; z-index:200; opacity:0; transition:opacity .3s, top .3s;}
+  .toast.show{opacity:1; top:28px;}
+  .toast.err{background:rgba(255,79,94,.95); color:#fff;}
+  .toast.ok{background:rgba(31,206,122,.95); color:#04241a;}
+  .status-pill{font-size:11px; font-weight:800; padding:5px 12px; border-radius:20px;}
+  .status-pill.active{background:rgba(31,206,122,.18); color:var(--green);}
+  .status-pill.inactive, .status-pill.unpaid{background:rgba(255,79,94,.18); color:var(--red);}
+  .status-pill.pending{background:rgba(215,169,0,.18); color:#d7a900;}
+  .doc-options{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .doc-chip{padding:10px 16px; border-radius:12px; border:1px solid var(--glass-border); background:var(--glass-bg); font-size:13px; cursor:pointer; font-weight:600;}
+  .doc-chip.selected{border-color:var(--accent); background:rgba(58,160,255,.18); color:var(--accent);}
+  .field-upload{border:1.5px dashed var(--glass-border); border-radius:16px; padding:24px; text-align:center; font-size:14px; color:var(--text-dim); cursor:pointer; margin-top:6px;}
+  .field-upload.filled{border-color:var(--green); color:var(--green);}
+  .field-upload img{max-width:100%; max-height:180px; border-radius:10px; margin-top:8px;}
+
+  /* Sidebar layout */
+  .app-shell{display:flex; min-height:100vh;}
+  .sidebar{width:220px; flex-shrink:0; background:rgba(6,11,24,.9); border-right:1px solid var(--glass-border); padding:20px 14px; position:fixed; top:0; bottom:0; left:0; transform:translateX(-100%); transition:transform .3s ease; z-index:100;}
+  .sidebar.open{transform:translateX(0);}
+  .sidebar-brand{display:flex; align-items:center; gap:8px; font-weight:800; font-size:16px; padding:6px 10px 22px;}
+  .sidebar-back{display:flex; align-items:center; gap:8px; color:var(--text-dim); font-size:13px; padding:10px; margin-bottom:14px; cursor:pointer;}
+  .side-nav-item{display:flex; align-items:center; gap:12px; padding:12px 12px; border-radius:12px; color:var(--text-dim); font-size:14px; font-weight:600; cursor:pointer; margin-bottom:2px;}
+  .side-nav-item.active{background:var(--glass-bg); color:var(--text-main);}
+  .side-nav-item svg{width:18px;height:18px; flex-shrink:0;}
+  .sidebar-overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99;}
+  .sidebar-overlay.show{display:block;}
+  .main-area{flex:1; min-width:0;}
+  .menu-btn{background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:10px; padding:9px 11px; cursor:pointer; color:var(--text-main);}
+  .section-heading{font-size:24px; font-weight:800; padding:20px 20px 4px; letter-spacing:-0.02em;}
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* ---------- Responsive (phone / tablet / desktop) ---------- */
+  html{-webkit-text-size-adjust:100%;}
+  body{overflow-x:hidden;}
+  img,canvas{max-width:100%;}
+  .topbar{padding-top:max(16px, env(safe-area-inset-top));}
+  .container{max-width:560px; margin-left:auto; margin-right:auto;}
+  #screen-dashboard .container{max-width:900px;}
+  .sidebar{width:min(260px, 82vw);}
+  #panel-referrals .card{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  .toast{max-width:90vw; text-align:center;}
+  .field input, .field select{font-size:16px;} /* stops iOS from zooming when a field is tapped */
+  @media (max-width:380px){
+    .verify-box{width:48px; height:56px; font-size:22px;}
+    .stat-num{font-size:20px;}
+    .stat-box{padding:14px;}
+    .card{padding:18px;}
+    .h2{font-size:20px;}
+    .fee-badge{font-size:28px;}
+  }
+  @media (min-width:900px){
+    .sidebar{transform:none; width:220px;}
+    .sidebar-overlay, .sidebar-overlay.show{display:none;}
+    .menu-btn{display:none;}
+    .main-area{margin-left:220px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== CMO REGISTER (no plan) ===================== -->
+<section id="screen-register" class="screen active">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card">
+      <div class="h2">Become the CMO</div>
+      <div class="muted" style="margin-bottom:20px;">Only one CMO can register. Already have an account? <a class="link-text" onclick="go('login')">Sign in</a></div>
+      <div class="field"><label>Full name</label><input type="text" id="reg-name"></div>
+      <div class="field"><label>Email</label><input type="email" id="reg-email"></div>
+      <div class="field"><label>Password</label><input type="password" id="reg-pass"></div>
+      <button class="btn btn-primary" onclick="doRegister()">Create CMO Account</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CMO EMAIL VERIFICATION ===================== -->
+<section id="screen-email-verify" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card" style="text-align:center;">
+      <div class="h2">Verify your email</div>
+      <p class="muted" style="margin-bottom:24px;">Enter the 4-character code sent to your email address.</p>
+      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:24px;">
+        <input type="text" maxlength="1" class="verify-box" id="verify-char-0" oninput="advanceVerifyBox(0)">
+        <input type="text" maxlength="1" class="verify-box" id="verify-char-1" oninput="advanceVerifyBox(1)">
+        <input type="text" maxlength="1" class="verify-box" id="verify-char-2" oninput="advanceVerifyBox(2)">
+        <input type="text" maxlength="1" class="verify-box" id="verify-char-3" oninput="advanceVerifyBox(3)">
+      </div>
+      <button class="btn btn-primary" onclick="submitEmailVerification()">Verify</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="resendVerificationCode()">Resend code</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CMO LOGIN ===================== -->
+<section id="screen-login" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card">
+      <div class="h2">CMO Sign In</div>
+      <div class="muted" style="margin-bottom:20px;">Sign in to your CMO account.</div>
+      <div class="field"><label>Email</label><input type="email" id="li-email"></div>
+      <div class="field"><label>Password</label><input type="password" id="li-pass"></div>
+      <button class="btn btn-primary" onclick="doLogin()">Sign In</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTRACT (Lifetime only) ===================== -->
+<section id="screen-plan" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card">
+      <div class="h2">Your Contract</div>
+      <div class="muted" style="margin-bottom:20px;">Pay the one-time fee to activate your CMO account.</div>
+      <div class="plan-grid" id="plan-grid">
+        <div class="plan-card selected" data-years="lifetime" data-fee="6000">
+          <div class="plan-years">Lifetime Contract</div>
+          <div class="plan-fee">
+            <span style="text-decoration:line-through; color:var(--text-dim); font-size:14px; margin-right:8px;">$15,000</span>
+            <span style="background:rgba(255,140,0,.18); color:#ff8c00; font-size:11px; font-weight:800; padding:3px 8px; border-radius:8px; vertical-align:middle;">60% OFF</span>
+          </div>
+          <div class="plan-fee" style="margin-top:4px;">$6,000</div>
+        </div>
+      </div>
+      <div class="muted" style="margin:14px 0 20px; line-height:1.6;">
+        <strong style="color:var(--text-main);">Facility:</strong> Annual profit share of $70,000.
+      </div>
+      <button class="btn btn-primary" onclick="continueWithPlan()">Continue</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CMO FEE PAYMENT ===================== -->
+<section id="screen-fee" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card" style="text-align:center;">
+      <div class="muted">One-time CMO Fee</div>
+
+      <div class="fee-badge" id="fee-amount-display">$0</div>
+      <div class="muted">Required once to activate your CMO dashboard.</div>
+    </div>
+    <div class="glass card">
+      <div class="field"><label>Network</label>
+        <select id="fee-network" onchange="updateFeeWallet()"><option value="TRC20">TRC20</option><option value="ERC20">ERC20</option></select>
+      </div>
+      <div class="field"><label>Send USDT to this wallet address</label>
+        <input type="text" readonly value="" id="fee-wallet" onclick="copyWallet()">
+      </div>
+      <div class="field"><label>Transaction ID (TrxID)</label><input type="text" id="fee-trxid" placeholder="Paste your transaction hash"></div>
+      <button class="btn btn-primary" onclick="submitFee()">Submit CMO Fee</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FEE PENDING ===================== -->
+<section id="screen-fee-pending" class="screen">
+  <div class="center-col">
+    <div class="spinner-ring"></div>
+    <div class="h2">Fee under review</div>
+    <p class="muted">Your CMO fee is being verified. This page will update automatically once approved.</p>
+  </div>
+</section>
+
+<!-- ===================== CMO KYC ===================== -->
+<section id="screen-kyc" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card">
+      <div class="h2">Identity verification</div>
+      <div class="muted" style="margin-bottom:16px;">Upload a photo of your government-issued ID to continue.</div>
+      <div class="doc-options" id="identity-doc-types">
+        <div class="doc-chip" data-val="passport">Passport</div>
+        <div class="doc-chip" data-val="idcard">ID Card</div>
+        <div class="doc-chip" data-val="license">Driving License</div>
+      </div>
+      <div class="field-upload" id="id-upload-box" onclick="document.getElementById('id-upload-input').click()">
+        <div id="id-upload-label">Tap to upload a photo of your ID</div>
+      </div>
+      <input type="file" id="id-upload-input" accept="image/*" style="display:none" onchange="handleIdUpload(event)">
+      <p class="muted" style="font-size:12px; margin-top:10px; line-height:1.6;">
+        Make sure all four corners of the document are visible, the text is clear and readable, and there is no glare on the photo.
+      </p>
+    </div>
+    <div class="glass card">
+      <div class="h2">Your photo</div>
+      <div class="muted" style="margin-bottom:16px;">Upload a clear photo of yourself to complete verification.</div>
+      <div class="field-upload" id="selfie-upload-box" onclick="document.getElementById('selfie-upload-input').click()">
+        <div id="selfie-upload-label">Tap to upload your photo</div>
+      </div>
+      <input type="file" id="selfie-upload-input" accept="image/*" style="display:none" onchange="handleSelfieUpload(event)">
+      <p class="muted" style="font-size:12px; margin-top:10px; line-height:1.6;">
+        Use a clear, front-facing photo with good lighting.
+      </p>
+    </div>
+    <button class="btn btn-primary" onclick="submitCmoKyc()">Submit for verification</button>
+  </div>
+</section>
+
+<!-- ===================== CMO KYC PENDING ===================== -->
+<section id="screen-kyc-pending" class="screen">
+  <div class="center-col">
+    <div class="spinner-ring"></div>
+    <div class="h2">Verification in progress</div>
+    <p class="muted">Please don't leave or refresh this page.</p>
+  </div>
+</section>
+
+<!-- ===================== CMO ID CARD ===================== -->
+<section id="screen-idcard" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card" style="text-align:center;">
+      <div class="h2">You're verified 🎉</div>
+      <p class="muted" style="margin-bottom:20px;">Your official MyQFX employee ID card is ready.</p>
+      <div style="position:relative; margin-bottom:20px;">
+        <img src="images/id-card-front.png" alt="MyQFX ID Card" style="width:100%; border-radius:16px; border:1.5px solid var(--accent); display:block;">
+      </div>
+      <button class="btn btn-primary" onclick="downloadIdCard()">Download ID Card (Front)</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="downloadIdCardBack()">Download ID Card (Back)</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="go('certificate')">Next</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-certificate" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card" style="text-align:center;">
+      <div class="h2">Certificate 1 of 2</div>
+      <p class="muted" style="margin-bottom:20px;">Your CMO certificate is ready for your Lifetime contract.</p>
+      <img id="certificate-image" src="images/cmo-certificate-lifetime.jpg" alt="CMO Certificate" style="width:100%; border-radius:16px; margin-bottom:20px; border:1.5px solid var(--accent);">
+      <button class="btn btn-primary" onclick="downloadCertificate()">Download Certificate</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="go('ownership-certificate')">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CMO OWNERSHIP CERTIFICATE ===================== -->
+<section id="screen-ownership-certificate" class="screen">
+  <div class="topbar"><div class="logo"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX CMO</div></div>
+  <div class="container" style="padding-top:10px;">
+    <div class="glass card" style="text-align:center;">
+      <div class="h2">Ownership certificate 🎉</div>
+      <p class="muted" style="margin-bottom:20px;">You now hold 20% ownership.</p>
+      <img src="images/ownership-certificate.png" alt="20% Ownership Certificate" style="width:100%; border-radius:16px; margin-bottom:20px; border:1.5px solid var(--accent);">
+      <button class="btn btn-primary" onclick="downloadOwnershipCertificate()">Download Certificate</button>
+      <button class="btn btn-ghost" style="margin-top:10px;" onclick="proceedToDashboard()">Continue to Dashboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CMO DASHBOARD ===================== -->
+<section id="screen-dashboard" class="screen">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="app-shell">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-brand"><img src="images/myqfx-logo.png" alt="MyQFX" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">MyQFX</div>
+      <div class="sidebar-back" onclick="logout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Log out
+      </div>
+      <div class="side-nav-item active" data-panel="overview" onclick="switchPanel('overview')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>Overview
+      </div>
+      <div class="side-nav-item" data-panel="referrals" onclick="switchPanel('referrals')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10.5 9.5l4 4"/></svg>Referrals
+      </div>
+      <div class="side-nav-item" data-panel="link" onclick="switchPanel('link')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1.5-1.5"/></svg>Referral Code
+      </div>
+    </div>
+
+    <div class="main-area">
+      <div class="topbar">
+        <button class="menu-btn" onclick="openSidebar()">☰</button>
+        <button class="btn btn-ghost" style="width:auto; padding:9px 16px; font-size:13px;" onclick="logout()">Log out</button>
+      </div>
+
+      <!-- OVERVIEW PANEL -->
+      <div class="panel active" id="panel-overview">
+        <div class="section-heading">Statistics</div>
+        <div class="container" style="padding-top:14px;">
+          <div class="stat-row">
+            <div class="glass stat-box"><div class="stat-label">Referrals</div><div class="stat-num" id="stat-count">0</div></div>
+            <div class="glass stat-box"><div class="stat-label">Total commission</div><div class="stat-num" id="stat-commission">$0.00</div></div>
+          </div>
+          <div class="stat-row">
+            <div class="glass stat-box"><div class="stat-label">Commission rate</div><div class="stat-num">80%</div></div>
+            <div class="glass stat-box"><div class="stat-label">Partner status</div><div class="stat-num" id="stat-status">Active</div></div>
+          </div>
+          <div class="glass stat-box" style="margin-bottom:16px;">
+            <div class="stat-label">Annual profit</div>
+            <div class="stat-num" id="stat-annual">$70,000</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFERRALS PANEL -->
+      <div class="panel" id="panel-referrals">
+        <div class="section-heading">Referrals</div>
+        <div class="container" style="padding-top:14px;">
+          <div class="glass card">
+            <table>
+              <thead><tr><th>Trade ID</th><th>Deposits</th><th>Commission</th></tr></thead>
+              <tbody id="ref-table-body"></tbody>
+            </table>
+            <div class="muted" id="ref-empty" style="text-align:center; padding:20px 0; display:none;">No referrals yet. Share your code to start earning.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFERRAL CODE PANEL -->
+      <div class="panel" id="panel-link">
+        <div class="section-heading">Your Referral Code</div>
+        <div class="container" style="padding-top:14px;">
+          <div class="glass ref-code-box">
+            <div>
+              <div class="muted">Share this code</div>
+              <div class="ref-code-val" id="dash-refcode">-</div>
+            </div>
+            <button class="btn btn-primary" style="width:auto; padding:10px 18px;" onclick="copyRefCode()">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,24,.75); backdrop-filter:blur(4px); z-index:500; align-items:center; justify-content:center;">
+  <div class="spinner-ring"></div>
+</div>
+
+<script>
+const API_URL = "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_EXEC_URL_HERE"; // <-- REQUIRED
+
+let state = { 
+  cmoId: localStorage.getItem('cmoId') || null, 
+  selectedPlanYears: null, 
+  selectedFeeAmount: null 
+};
+
+function showLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'flex';
+}
+function hideLoadingOverlay() {
+  const el = document.getElementById('loading-overlay');
+  if (el) el.style.display = 'none';
+}
+
+async function api(action, payload, showLoading) {
+  if (showLoading === undefined) showLoading = true;
+  if (!API_URL || API_URL.indexOf('PASTE_') === 0) { toast('API_URL not configured', true); throw new Error('no url'); }
+  if (showLoading) showLoadingOverlay();
+  try {
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action }, payload || {})) });
+    const json = await res.json();
+    if (!json.ok) { toast(json.error || 'Something went wrong', true); throw new Error(json.error); }
+    return json;
+  } finally {
+    if (showLoading) hideLoadingOverlay();
+  }
+}
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (isErr ? 'err' : 'ok');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  if (id === 'fee') updateFeeWallet();
+}
+
+function selectPlan(el) {
+  document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedPlanYears = el.dataset.years;
+  state.selectedFeeAmount = el.dataset.fee;
+}
+
+async function checkCMOExists() {
+  const r = await api('cmoCheckExists', {}, false);
+  if (r.exists) {
+    go('login');
+  } else {
+    go('register');
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-pass').value;
+  if (!name || !email || !password) return toast('Fill in all fields', true);
+  try {
+    const r = await api('cmoRegister', { name, email, password });
+    state.cmoId = r.cmoId;
+    state.cmoName = name;
+    localStorage.removeItem('cmoKycDone_' + r.cmoId); // fresh registration starts from KYC
+    localStorage.setItem('cmoId', r.cmoId);
+    toast('Account created. Check your email for a verification code.');
+    go('email-verify');
+  } catch (e) { /* error already toasted by api() */ }
+}
+
+function advanceVerifyBox(index) {
+  const box = document.getElementById('verify-char-' + index);
+  box.value = box.value.toUpperCase();
+  if (box.value && index < 3) {
+    document.getElementById('verify-char-' + (index + 1)).focus();
+  }
+  // Auto-submit once all 4 boxes are filled
+  const allFilled = [0, 1, 2, 3].every(i => document.getElementById('verify-char-' + i).value);
+  if (allFilled) {
+    submitEmailVerification();
+  }
+}
+
+async function submitEmailVerification() {
+  const code = [0, 1, 2, 3].map(i => document.getElementById('verify-char-' + i).value).join('');
+  if (code.length < 4) return toast('Enter the full 4-character code', true);
+  try {
+    await api('cmoVerifyEmail', { cmoId: state.cmoId, code });
+    toast('Email verified');
+    go('kyc');
+  } catch (e) {
+    // Wrong code - clear the boxes so the user can retype cleanly
+    [0, 1, 2, 3].forEach(i => document.getElementById('verify-char-' + i).value = '');
+    document.getElementById('verify-char-0').focus();
+  }
+}
+
+async function resendVerificationCode() {
+  try {
+    await api('cmoResendVerification', { cmoId: state.cmoId });
+    toast('Verification code resent');
+  } catch (e) { /* error already toasted by api() */ }
+}
+
+async function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const password = document.getElementById('li-pass').value;
+  if (!email || !password) return toast('Enter email and password', true);
+  try {
+    const r = await api('cmoLogin', { email, password });
+    state.cmoId = r.cmoId;
+    localStorage.setItem('cmoId', r.cmoId);
+    handleCMOFlow();
+  } catch (e) { /* error already toasted by api() */ }
+}
+
+async function continueWithPlan() {
+  // Lifetime is now the only contract - pre-selected, no picker needed
+  state.selectedPlanYears = 'lifetime';
+  const r = await api('cmoSelectPlan', { cmoId: state.cmoId, planYears: state.selectedPlanYears });
+  state.selectedFeeAmount = r.feeAmount;
+  document.getElementById('fee-amount-display').textContent = '$' + Number(state.selectedFeeAmount).toLocaleString();
+  go('fee');
+}
+
+async function handleCMOFlow() {
+  const status = await api('cmoGetStatus', { cmoId: state.cmoId }, false);
+  const kycDone = !!localStorage.getItem('cmoKycDone_' + state.cmoId);
+  if (!status.emailVerified) {
+    go('email-verify');
+  } else if ((!status.planYears || status.planYears === '') && !kycDone) {
+    // KYC is a cosmetic step: nothing is sent to the backend, we only remember
+    // in this browser that it was completed.
+    go('kyc');
+  } else if (!status.planYears || status.planYears === '') {
+    go('plan');
+  } else if (status.feeStatus === 'pending') {
+    go('fee-pending');
+    pollFeeStatus();
+  } else if (status.feeStatus !== 'paid') {
+    state.selectedFeeAmount = status.feeAmount;
+    document.getElementById('fee-amount-display').textContent = '$' + Number(status.feeAmount).toLocaleString();
+    go('fee');
+  } else if (status.feeStatus === 'paid' && status.status !== 'active') {
+    // Fee approved: show the ID card, then both certificates, then the dashboard.
+    go('idcard');
+  } else if (status.status === 'active') {
+    go('dashboard');
+    loadDashboard(true);
+  } else {
+    go('plan');
+  }
+}
+
+const WALLET_ADDRESSES = {
+  TRC20: 'TY69VhYNmx4sifGwiZ4epCC4sthbEC4stF',
+  ERC20: '0x98958164C169E591bcC4558457644B40f821B153'
+};
+function updateFeeWallet() {
+  const network = document.getElementById('fee-network').value;
+  document.getElementById('fee-wallet').value = WALLET_ADDRESSES[network] || '';
+}
+function copyWallet() {
+  const el = document.getElementById('fee-wallet');
+  el.select(); document.execCommand('copy'); toast('Wallet address copied');
+}
+
+async function submitFee() {
+  const network = document.getElementById('fee-network').value;
+  const trxId = document.getElementById('fee-trxid').value.trim();
+  if (!trxId) return toast('Enter your transaction ID', true);
+  if (!state.selectedFeeAmount) return toast('Fee amount not set', true);
+  await api('cmoSubmitFee', {
+    cmoId: state.cmoId, amount: state.selectedFeeAmount, network, trxId,
+    walletAddress: document.getElementById('fee-wallet').value
+  });
+  go('fee-pending');
+  pollFeeStatus();
+}
+
+let feePollTimer = null;
+async function pollFeeStatus() {
+  const r = await api('cmoGetStatus', { cmoId: state.cmoId }, false);
+  if (r.feeStatus === 'paid') {
+    clearInterval(feePollTimer);
+    handleCMOFlow();
+  } else if (r.feeStatus === 'unpaid') {
+    clearInterval(feePollTimer);
+    toast('Fee was rejected. Please resubmit.', true);
+    handleCMOFlow();
+  } else {
+    if (!feePollTimer) feePollTimer = setInterval(pollFeeStatus, 3000);
+  }
+}
+
+/* ---- CMO KYC (cosmetic step: files are only previewed, nothing is sent or stored) ---- */
+let cmoIdentityDocType = null;
+let cmoIdUploadedFile = null;
+let cmoSelfieUploadedFile = null;
+document.querySelectorAll('#screen-kyc #identity-doc-types .doc-chip').forEach(chip => {
+  chip.onclick = () => {
+    document.querySelectorAll('#screen-kyc #identity-doc-types .doc-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    cmoIdentityDocType = chip.dataset.val;
+  };
+});
+
+function handleIdUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  cmoIdUploadedFile = file;
+  const box = document.getElementById('id-upload-box');
+  const label = document.getElementById('id-upload-label');
+  const url = URL.createObjectURL(file); // local preview only
+  box.classList.add('filled');
+  label.innerHTML = '\u2713 ' + file.name + '<br><img src="' + url + '" alt="ID preview">';
+}
+
+function handleSelfieUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  cmoSelfieUploadedFile = file;
+  const box = document.getElementById('selfie-upload-box');
+  const label = document.getElementById('selfie-upload-label');
+  const url = URL.createObjectURL(file); // local preview only
+  box.classList.add('filled');
+  label.innerHTML = '\u2713 ' + file.name + '<br><img src="' + url + '" alt="Your photo preview">';
+}
+
+function submitCmoKyc() {
+  if (!cmoIdentityDocType) return toast('Select a document type', true);
+  if (!cmoIdUploadedFile) return toast('Upload a photo of your ID', true);
+  if (!cmoSelfieUploadedFile) return toast('Upload your own photo', true);
+  // No API call here on purpose - this step is cosmetic. Show the spinner
+  // screen for 3 seconds, then move on to the contract step.
+  go('kyc-pending');
+  setTimeout(() => {
+    localStorage.setItem('cmoKycDone_' + state.cmoId, '1');
+    go('plan');
+  }, 3000);
+}
+
+/* ---- CMO ID Card (static template - the uploaded photos are never used here) ---- */
+const IDCARD_FRONT_URL = 'images/id-card-front.png';
+const IDCARD_BACK_URL = 'images/id-card-back.png';
+
+async function downloadImageFile(url, filename, okMessage) {
+  try {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(objectUrl);
+    toast(okMessage);
+  } catch (e) {
+    // If the browser blocks the direct download, open the image so it can be saved manually
+    window.open(url, '_blank');
+    toast('Opened in a new tab \u2014 save it from there');
+  }
+}
+
+function downloadIdCard() {
+  downloadImageFile(IDCARD_FRONT_URL, 'MyQFX-CMO-ID-Card-Front.png', 'ID card (front) downloaded');
+}
+
+function downloadIdCardBack() {
+  downloadImageFile(IDCARD_BACK_URL, 'MyQFX-CMO-ID-Card-Back.png', 'ID card (back) downloaded');
+}
+
+/* ---- CMO Certificate (Lifetime Contract is the only contract) ---- */
+const CERTIFICATE_URL = 'images/cmo-certificate-lifetime.jpg';
+
+function downloadCertificate() {
+  downloadImageFile(CERTIFICATE_URL, 'MyQFX-CMO-Certificate-Lifetime.jpg', 'Certificate downloaded');
+}
+
+async function proceedToDashboard() {
+  try {
+    await api('cmoMarkCertificateSeen', { cmoId: state.cmoId }, false);
+  } catch (e) { /* even if this fails, still let them reach the dashboard */ }
+  go('dashboard');
+  loadDashboard(true);
+}
+
+const OWNERSHIP_CERTIFICATE_URL = 'images/ownership-certificate.png';
+async function downloadOwnershipCertificate() {
+  try {
+    const res = await fetch(OWNERSHIP_CERTIFICATE_URL);
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = objectUrl;
+    a.download = 'MyQFX-Ownership-Certificate.png';
+    a.click();
+    URL.revokeObjectURL(objectUrl);
+    toast('Certificate downloaded');
+  } catch (e) {
+    window.open(OWNERSHIP_CERTIFICATE_URL, '_blank');
+    toast('Opened certificate in a new tab — save it from there');
+  }
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelectorAll('.side-nav-item').forEach(n => n.classList.toggle('active', n.dataset.panel === name));
+  closeSidebar();
+}
+
+let cmoDashboardPollTimer = null;
+async function loadDashboard(showLoading) {
+  const r = await api('cmoGetDashboard', { cmoId: state.cmoId }, !!showLoading);
+  document.getElementById('dash-refcode').textContent = r.referralCode;
+  document.getElementById('stat-count').textContent = r.referralCount;
+  document.getElementById('stat-commission').textContent = '$' + Number(r.totalCommission).toFixed(2);
+  document.getElementById('stat-status').textContent = r.status === 'active' ? 'Active' : 'Inactive';
+  document.getElementById('stat-annual').textContent = '$' + Number(r.annualProfit).toLocaleString();
+  const body = document.getElementById('ref-table-body');
+  const empty = document.getElementById('ref-empty');
+  if (!r.referrals.length) {
+    body.innerHTML = ''; empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    body.innerHTML = r.referrals.map(x => `
+      <tr><td>${x.referredTradeId}</td><td>$${Number(x.depositTotal).toFixed(2)}</td><td style="color:var(--green); font-weight:700;">$${Number(x.commission).toFixed(2)}</td></tr>
+    `).join('');
+  }
+  if (!cmoDashboardPollTimer) cmoDashboardPollTimer = setInterval(loadDashboard, 2000);
+}
+function copyRefCode() {
+  const code = document.getElementById('dash-refcode').textContent;
+  navigator.clipboard.writeText(code);
+  toast('Referral code copied');
+}
+function logout() {
+  if (cmoDashboardPollTimer) { clearInterval(cmoDashboardPollTimer); cmoDashboardPollTimer = null; }
+  localStorage.removeItem('cmoId');
+  state.cmoId = null;
+  checkCMOExists(); // go to register or login
+}
+
+/* Image protection: block right-click save and drag-out on all images */
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
+document.addEventListener('dragstart', (e) => {
+  if (e.target.tagName === 'IMG') e.preventDefault();
+});
+
+(function init() {
+  if (state.cmoId) {
+    handleCMOFlow();
+  } else {
+    checkCMOExists();
+  }
+})();
+</script>
+</body>
+</html>
